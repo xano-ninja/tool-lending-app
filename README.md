@@ -64,6 +64,10 @@ test mocks the `function.run`. Mocks inside a `try_catch` are exported like
 any other, but a send that throws there is swallowed, so a unit test only
 fails on the steps outside it.
 
+A mocked `db.query` that returns rows is built as `c.array([])` with one
+`array_push` of an `obj()` per row. A `c.array` of objects is stored as a
+single JSON string, which the engine fails to decode.
+
 The backend under [`xano/`](xano/) is TypeScript on the [Xano SDK](https://github.com/xano-sdk/sdk).
 The SvelteKit frontend under [`frontend/`](frontend/) takes its request paths and
 types from the backend defs.
