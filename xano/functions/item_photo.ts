@@ -22,6 +22,11 @@ export const setItemPhotoFn = defineFunction({
       error_type: "inputerror",
       error: c.text("Photo must be an image."),
     }),
+    s.precondition({
+      expr: expr(ref("upload.size"), "<=", c.int(5 * 1024 * 1024)),
+      error_type: "inputerror",
+      error: c.text("Photo must be under 5 MB."),
+    }),
     s.storage.create_image({ value: inp("photo"), access: "public", as: "image" }),
     s.db.edit({
       table: itemTable,
