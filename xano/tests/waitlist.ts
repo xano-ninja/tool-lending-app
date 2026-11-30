@@ -2,6 +2,7 @@ import { workflowTest, s, ref, c } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { expireHoldsFn, joinWaitlistFn, leaveWaitlistFn, notifyWaitlistFn, removeWaitlistEntryFn } from "../functions/waitlist_notice.js";
 import { itemWaitlistFn, memberWaitlistFn } from "../functions/waitlist_queue.js";
+import { updateItemFn } from "../functions/update_item.js";
 import { itemTable } from "../tables/item.js";
 import { loanTable } from "../tables/loan.js";
 import { waitlistTable } from "../tables/waitlist.js";
@@ -77,6 +78,20 @@ export const holdRepairTest = workflowTest({
     entry("first", 1000),
     notify,
     s.expect.to_be_null({ expr: ref("notice.notified_user_id") }),
+  ],
+});
+
+export const repairedHoldTest = workflowTest({
+  name: "an item back from repair is held for the first in line",
+  stack: [
+    ...fixtures("in_repair"),
+    entry("first", 1000),
+    entry("second", 2000),
+    s.function.run({ fn: updateItemFn, input: { item_id: ref("item.id"), status: c.text("available") } }),
+    reread("first"),
+    s.expect.to_not_be_null({ expr: ref("first_after.notified_at") }),
+    reread("second"),
+    s.expect.to_be_null({ expr: ref("second_after.notified_at") }),
   ],
 });
 

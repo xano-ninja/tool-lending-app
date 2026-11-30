@@ -227,6 +227,9 @@
     "workflow_test:add note refuses an unknown item": {
       "guid": "15ab9a04005205ce56d55f98f1f59f30"
     },
+    "workflow_test:an item back from repair is held for the first in line": {
+      "guid": "a177382b5ee05fcfdb7255c5add61988"
+    },
     "workflow_test:approve is not blocked by an overlapping request": {
       "guid": "91e3e7e8f12fec011a7c83643d4169a3"
     },
