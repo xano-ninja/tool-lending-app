@@ -196,12 +196,8 @@
                 <li class="flex items-center justify-between gap-3 px-4 py-2">
                   <span>{formatDate(loan.start_date)} to {formatDate(loan.due_date)}</span>
                   <span class="text-muted-foreground flex items-center gap-2">
-                    {#if loan.returned_at}
-                      returned {formatTimestamp(loan.returned_at)}
-                      {#if loan.overdue}<Badge variant="destructive">late</Badge>{/if}
-                    {:else}
-                      <Badge variant={loanVariant(loan)}>{loanLabel(loan)}</Badge>
-                    {/if}
+                    {#if loan.returned_at}returned {formatTimestamp(loan.returned_at)}{/if}
+                    <Badge variant={loanVariant(loan)}>{loanLabel(loan)}</Badge>
                   </span>
                 </li>
               {/each}

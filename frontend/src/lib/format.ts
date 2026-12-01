@@ -56,7 +56,7 @@ export function loanLabel(loan: LoanLike): string {
 }
 
 export function loanVariant(loan: LoanLike): BadgeVariant {
-  if (isOverdue(loan)) return "destructive";
+  if (isOverdue(loan) || (loan.status === "returned" && loan.overdue)) return "destructive";
   if (loan.status === "out" || loan.status === "approved") return "default";
   if (loan.status === "requested") return "secondary";
   return "outline";
