@@ -120,6 +120,7 @@ import {
   replacePhotoTest,
   setPhotoMissingTest,
   setPhotoNotImageTest,
+  setPhotoTooLargeTest,
   setPhotoTest,
 } from "./tests/photos.js";
 import {
@@ -222,6 +223,7 @@ const app = workspace("tool-lending-app")
     replacePhotoTest,
     setPhotoMissingTest,
     setPhotoNotImageTest,
+    setPhotoTooLargeTest,
     clearPhotoTest,
     clearNoPhotoTest,
     clearPhotoMissingTest,
