@@ -77,6 +77,26 @@ export const setPhotoNotImageTest = workflowTest({
   ],
 });
 
+export const setPhotoTooLargeTest = workflowTest({
+  name: "item photo upload refuses a file over 5 MB",
+  stack: [
+    s.expect.to_throw({
+      body: [
+        drill,
+        s.set_var("kilobyte", withFilters(c.text("x"), fl.array_fill(0, 1024), fl.join(""))),
+        s.set_var("padding", withFilters(ref("kilobyte"), fl.array_fill(0, 5 * 1024 + 1), fl.join(""))),
+        s.storage.create_file_resource({
+          filename: c.text("big.png"),
+          filedata: withFilters(c.text(PIXEL_PNG), fl.base64_decode(), fl.concat(ref("padding"))),
+          as: "upload",
+        }),
+        setPhoto("updated"),
+      ],
+      exception: c.text("Photo must be under 5 MB"),
+    }),
+  ],
+});
+
 export const clearPhotoTest = workflowTest({
   name: "item photo can be removed",
   stack: [
