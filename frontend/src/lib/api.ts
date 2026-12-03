@@ -255,6 +255,14 @@ export function actOnLoan(id: number, action: LoanAction) {
   return request<Loan>(route, routePath(route, { id }));
 }
 
+export function rejectLoan(id: number, input: Omit<RouteInputs["PATCH loans/{id}/reject"], "id">) {
+  return request<Loan>(
+    "PATCH loans/{id}/reject",
+    routePath("PATCH loans/{id}/reject", { id }),
+    input,
+  );
+}
+
 export type ReturnInput = Omit<RouteInputs["PATCH loans/{id}/return"], "id">;
 
 export function returnLoan(id: number, input: ReturnInput) {

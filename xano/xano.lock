@@ -56,6 +56,9 @@
     "function:create_item": {
       "guid": "daa5aa96d22bbe820686bd587810946c"
     },
+    "function:email_loan_decision": {
+      "guid": "624ecb62c28155a77da4606de6cd1f2f"
+    },
     "function:email_loan_extended": {
       "guid": "869bcd2a7ab7ed62ff7dcea5ead35b8e"
     },
@@ -98,6 +101,9 @@
     "function:list_members": {
       "guid": "d0991571c49315b8816e5666e564d63a"
     },
+    "function:loan_decision_message": {
+      "guid": "454ebd2ce25a8ed0a20f96e16bf93790"
+    },
     "function:member_history": {
       "guid": "eeb49833cf5bfb011d29f1278bb4476a"
     },
@@ -113,6 +119,9 @@
     "function:overdue_reminder": {
       "guid": "3acfcf12590ac19adb414766782613f0"
     },
+    "function:reject_loan": {
+      "guid": "69d61c835983262181ed16b08da64bd4"
+    },
     "function:remove_waitlist_entry": {
       "guid": "a4a76eb07f0363d30d348e49a973dd1a"
     },
@@ -124,9 +133,6 @@
     },
     "function:set_item_photo": {
       "guid": "9ef3dcb91c419ad2f6a92431983bd0b2"
-    },
-    "function:transition_loan": {
-      "guid": "31a6af62a899fef5790c4e2eb5ba4383"
     },
     "function:update_item": {
       "guid": "6658dac1e93f39513d532e08abf390b7"
@@ -244,6 +250,9 @@
     },
     "workflow_test:approve refuses dates another approved loan holds": {
       "guid": "970d3427c48dc9a6a95925b93f9b0db2"
+    },
+    "workflow_test:approve stands when the member cannot be mailed": {
+      "guid": "f663365f18890e4d9a218bb08366626f"
     },
     "workflow_test:approving one of two clashing requests blocks the other": {
       "guid": "77b08dd509f08d03e85a82d3e528bf03"
@@ -445,6 +454,21 @@
     },
     "workflow_test:overdue list holds only loans out past due": {
       "guid": "e9133e64f240ecdb4d41af8554313376"
+    },
+    "workflow_test:reject passes an available item to the waitlist": {
+      "guid": "d7890a423d567272828622c823526e79"
+    },
+    "workflow_test:reject refuses a loan that is not requested": {
+      "guid": "79c13b5b21c34db53aab5d4f34817936"
+    },
+    "workflow_test:reject stands when the member cannot be mailed": {
+      "guid": "61ad1bbf2209f8e314fc209eaa595010"
+    },
+    "workflow_test:reject stores the reason given": {
+      "guid": "caa85bea68b24a17fa8275a54e6f9f74"
+    },
+    "workflow_test:reject without a reason stores none": {
+      "guid": "71ce2123a836a3096f098497d9408861"
     },
     "workflow_test:removing a held entry passes the item on": {
       "guid": "5b9ee2bf087fcc9521a0fd4230de40d3"
