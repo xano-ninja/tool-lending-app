@@ -197,7 +197,7 @@ Pages live in [`frontend/src/routes/`](frontend/src/routes/) — `+page.svelte`
 is a page, a subdirectory is a nested route. Routes are **prerendered**: each
 becomes its own HTML document at build time, so a page loads as itself rather
 than as a shell that fills in afterwards, and an unmatched path returns a real
-404 from [`+error.svelte`](frontend/src/routes/+error.svelte).
+404 from the [`404`](frontend/src/routes/404/+page.svelte) route.
 
 > **There is no server.** `npm run xano:deploy:ephemeral` ships this app to a static host
 > with no runtime of its own; Xano is the backend, reached through
