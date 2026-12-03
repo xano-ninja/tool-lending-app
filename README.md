@@ -45,6 +45,12 @@ the booked dates on a calendar and picks the first free week by default.
 An admin can push back the due date of a checked-out loan from the dashboard
 if the new dates are free; the member is emailed the new due date.
 
+Approving or rejecting a request emails the member with the item and dates.
+A rejection can carry a reason, typed on the dashboard: it goes in the email,
+is stored on the loan (`rejection_reason`) and shows on the member's loans
+page. The email text is built by `loan_decision_message`, which has unit
+tests of its own; `email_loan_decision` sends it.
+
 Marking a loan returned takes an optional condition note, logged against the
 item under the admin's name, and a needs-repair box that puts the item in
 repair instead of back on the shelf. Its waitlist is not notified until an
