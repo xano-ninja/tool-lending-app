@@ -11,6 +11,7 @@
     listItems,
     listLoans,
     listMembers,
+    rejectLoan,
     returnLoan,
     type AdminLoan,
     type Item,
@@ -34,6 +35,8 @@
   let returning = $state<number | null>(null);
   let returnNote = $state("");
   let needsRepair = $state(false);
+  let rejecting = $state<number | null>(null);
+  let rejectReason = $state("");
 
   const isAdmin = $derived(session.user?.role === "admin");
   const clashing = $derived(
@@ -81,6 +84,32 @@
     } catch (e) {
       error = errorMessage(e, "Could not update the loan.");
     }
+  }
+
+  function startReject(loan: AdminLoan) {
+    rejecting = loan.id;
+    rejectReason = "";
+  }
+
+  async function decline(loan: AdminLoan) {
+    error = "";
+    try {
+      await rejectLoan(loan.id, { reason: rejectReason.trim() || undefined });
+      rejecting = null;
+      await load();
+    } catch (e) {
+      error = errorMessage(e, "Could not reject the request.");
+    }
+  }
+
+  function formOpen(loan: AdminLoan, action: LoanAction) {
+    return (action === "return" && returning === loan.id) || (action === "reject" && rejecting === loan.id);
+  }
+
+  function start(loan: AdminLoan, action: LoanAction) {
+    if (action === "return") startReturn(loan);
+    else if (action === "reject") startReject(loan);
+    else act(loan, action);
   }
 
   function startReturn(loan: AdminLoan) {
@@ -148,12 +177,8 @@
     <div class="flex items-center gap-2">
       {#if clashing.has(loan.id)}<Badge variant="destructive">Clashes</Badge>{/if}
       <Badge variant={loanVariant(loan)}>{loanLabel(loan)}</Badge>
-      {#each actions.filter((a) => a.action !== "return" || returning !== loan.id) as a (a.action)}
-        <Button
-          size="sm"
-          variant={a.variant ?? "default"}
-          onclick={() => (a.action === "return" ? startReturn(loan) : act(loan, a.action))}
-        >
+      {#each actions.filter((a) => !formOpen(loan, a.action)) as a (a.action)}
+        <Button size="sm" variant={a.variant ?? "default"} onclick={() => start(loan, a.action)}>
           {a.label}
         </Button>
       {/each}
@@ -178,6 +203,25 @@
         {/if}
         <Button size="sm" type="submit" disabled={!!extendClash}>Save</Button>
         <Button size="sm" variant="ghost" onclick={() => (extending = null)}>Cancel</Button>
+      </form>
+    {/if}
+    {#if rejecting === loan.id}
+      <form
+        class="flex w-full flex-wrap items-center justify-end gap-2"
+        onsubmit={(e) => {
+          e.preventDefault();
+          decline(loan);
+        }}
+      >
+        <label for="reason-{loan.id}" class="sr-only">Reason</label>
+        <Input
+          id="reason-{loan.id}"
+          class="min-w-48 flex-1"
+          placeholder="Reason, optional, emailed to the member"
+          bind:value={rejectReason}
+        />
+        <Button size="sm" variant="destructive" type="submit">Reject</Button>
+        <Button size="sm" variant="ghost" onclick={() => (rejecting = null)}>Cancel</Button>
       </form>
     {/if}
     {#if returning === loan.id}

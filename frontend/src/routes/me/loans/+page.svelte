@@ -86,6 +86,9 @@
         {/if}
         {#if loan.returned_at}· returned {formatTimestamp(loan.returned_at)}{/if}
       </p>
+      {#if loan.status === "rejected" && loan.rejection_reason}
+        <p class="text-muted-foreground text-sm">Not approved: {loan.rejection_reason}</p>
+      {/if}
     </div>
     <div class="flex items-center gap-2">
       <Badge variant={loanVariant(loan)}>{loanLabel(loan)}</Badge>
