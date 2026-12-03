@@ -1,8 +1,7 @@
-import { query, input, inp, s, ref, c, auth, guard } from "@xano/sdk";
+import { query, input, inp, s, ref, auth, guard } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { itemLoansFn, listLoansFn } from "../functions/list_loans.js";
-import { approveLoanFn, checkoutLoanFn, extendLoanFn, returnLoanFn, transitionLoanFn } from "../functions/loan_transitions.js";
-import { notifyWaitlistFn } from "../functions/waitlist_notice.js";
+import { approveLoanFn, checkoutLoanFn, extendLoanFn, rejectLoanFn, returnLoanFn } from "../functions/loan_transitions.js";
 import { LOAN_STATUSES } from "../tables/loan.js";
 import { api } from "./group.js";
 
@@ -50,15 +49,10 @@ export const rejectLoanQuery = query({
   verb: "PATCH",
   apiGroup: api,
   auth: userTable,
-  input: { id: input.int({ required: true }) },
+  input: { id: input.int({ required: true }), reason: input.text({ methods: ["trim"] }) },
   stack: [
     ...guard.role(userTable, "admin"),
-    s.function.run({
-      fn: transitionLoanFn,
-      input: { loan_id: inp("id"), from: c.text("requested"), to: c.text("rejected") },
-      as: "updated",
-    }),
-    s.function.run({ fn: notifyWaitlistFn, input: { item_id: ref("updated.item_id") } }),
+    s.function.run({ fn: rejectLoanFn, input: { loan_id: inp("id"), reason: inp("reason") }, as: "updated" }),
   ],
   response: ref("updated"),
 });

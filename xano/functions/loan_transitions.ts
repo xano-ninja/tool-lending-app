@@ -1,35 +1,32 @@
-import { defineFunction, input, inp, expr, s, ref, c, guard, obj, withFilters, fl, expect, resp } from "@xano/sdk";
+import { defineFunction, input, inp, expr, s, ref, c, guard, obj, withFilters, fl, expect, resp, type Value } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { itemTable } from "../tables/item.js";
-import { LOAN_STATUSES, loanTable } from "../tables/loan.js";
+import { loanTable } from "../tables/loan.js";
 import { refuseClash } from "./booking.js";
+import { emailLoanDecisionFn, type LoanDecision } from "./loan_decision.js";
 import { addNoteFn } from "./notes.js";
 import { notifyWaitlistFn } from "./waitlist_notice.js";
 
-export const transitionLoanFn = defineFunction({
-  name: "transition_loan",
-  input: {
-    loan_id: input.int({ required: true }),
-    from: input.enum([...LOAN_STATUSES], { required: true }),
-    to: input.enum([...LOAN_STATUSES], { required: true }),
-  },
-  stack: [
-    s.db.get({ table: loanTable, fieldValue: inp("loan_id"), as: "loan" }),
-    guard.found("loan", { message: "Loan not found." }),
-    s.precondition({
-      expr: expr(ref("loan.status"), "=", inp("from")),
-      error_type: "badrequest",
-      error: withFilters(c.text("Loan is not "), fl.concat(inp("from")), fl.concat(c.text("."))),
-    }),
-    s.db.patch({
-      table: loanTable,
-      fieldValue: inp("loan_id"),
-      data: obj({ status: inp("to") }),
-      as: "updated",
-    }),
-  ],
-  response: ref("updated"),
-});
+// The decision stands even if the mail does not go out.
+const mailDecision = (decision: LoanDecision, reason: Value = c.null()) =>
+  s.try_catch({
+    try: [
+      s.db.get({ table: itemTable, fieldValue: ref("loan.item_id"), as: "item" }),
+      s.db.get({ table: userTable, fieldValue: ref("loan.user_id"), as: "member" }),
+      s.function.run({
+        fn: emailLoanDecisionFn,
+        input: {
+          to: ref("member.email"),
+          decision: c.text(decision),
+          item_name: ref("item.name"),
+          user_name: ref("member.name"),
+          start_date: ref("loan.start_date"),
+          due_date: ref("loan.due_date"),
+          reason,
+        },
+      }),
+    ],
+  });
 
 export const approveLoanFn = defineFunction({
   name: "approve_loan",
@@ -50,6 +47,39 @@ export const approveLoanFn = defineFunction({
       data: obj({ status: c.text("approved") }),
       as: "updated",
     }),
+    mailDecision("approved"),
+  ],
+  response: ref("updated"),
+});
+
+export const rejectLoanFn = defineFunction({
+  name: "reject_loan",
+  description: "Turn down a loan request, tell the member why, and pass the item to its waitlist.",
+  input: {
+    loan_id: input.int({ required: true }),
+    reason: input.text({ methods: ["trim"] }),
+  },
+  stack: [
+    s.db.get({ table: loanTable, fieldValue: inp("loan_id"), as: "loan" }),
+    guard.found("loan", { message: "Loan not found." }),
+    s.precondition({
+      expr: expr(ref("loan.status"), "=", c.text("requested")),
+      error_type: "badrequest",
+      error: c.text("Loan is not requested."),
+    }),
+    s.set_var("reason", c.null()),
+    s.conditional({
+      when: expr(withFilters(inp("reason"), fl.first_notnull(""), fl.trim()), "!=", c.text("")),
+      then: [s.update_var("reason", inp("reason"))],
+    }),
+    s.db.patch({
+      table: loanTable,
+      fieldValue: inp("loan_id"),
+      data: obj({ status: c.text("rejected"), rejection_reason: ref("reason") }),
+      as: "updated",
+    }),
+    s.function.run({ fn: notifyWaitlistFn, input: { item_id: ref("loan.item_id") } }),
+    mailDecision("rejected", ref("reason")),
   ],
   response: ref("updated"),
 });

@@ -34,9 +34,10 @@ import {
   checkoutLoanFn,
   emailLoanExtendedFn,
   extendLoanFn,
+  rejectLoanFn,
   returnLoanFn,
-  transitionLoanFn,
 } from "./functions/loan_transitions.js";
+import { emailLoanDecisionFn, loanDecisionFn } from "./functions/loan_decision.js";
 import { listMembersFn, memberHistoryFn, memberLoansFn } from "./functions/members.js";
 import { addNoteFn } from "./functions/notes.js";
 import { requestLoanFn } from "./functions/request_loan.js";
@@ -57,6 +58,7 @@ import {
   approveAfterRivalTest,
   listClashingRequestsTest,
   approveMissingTest,
+  approveNoMemberTest,
   approveTest,
   approveTwiceTest,
   cancelApprovedTest,
@@ -77,6 +79,11 @@ import {
   itemLoansTest,
   listOverdueTest,
   listStatusTest,
+  rejectNoMemberTest,
+  rejectNoReasonTest,
+  rejectNotifiesTest,
+  rejectNotRequestedTest,
+  rejectTest,
   returnBlankNoteTest,
   returnNoteTest,
   returnNoWaitlistTest,
@@ -151,9 +158,11 @@ const app = workspace("tool-lending-app")
   .registerAddons([aheadInLineAddon])
   .registerFunctions([
     requestLoanFn,
-    transitionLoanFn,
     findClashFn,
     approveLoanFn,
+    rejectLoanFn,
+    loanDecisionFn,
+    emailLoanDecisionFn,
     checkoutLoanFn,
     extendLoanFn,
     emailLoanExtendedFn,
@@ -242,12 +251,18 @@ const app = workspace("tool-lending-app")
     loanBesidePendingTest,
     approveTest,
     approveTwiceTest,
+    approveNoMemberTest,
     approveClashTest,
     clashNullExceptTest,
     approveAfterRivalTest,
     listClashingRequestsTest,
     approveBesideRequestTest,
     approveMissingTest,
+    rejectTest,
+    rejectNoReasonTest,
+    rejectNoMemberTest,
+    rejectNotRequestedTest,
+    rejectNotifiesTest,
     checkoutTest,
     checkoutRepairTest,
     extendTest,

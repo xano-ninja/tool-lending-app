@@ -246,6 +246,7 @@ export type RouteInputs = {
   };
   "PATCH loans/{id}/reject": {
     id: number;
+    reason?: string;
   };
   "PATCH loans/{id}/return": {
     id: number;

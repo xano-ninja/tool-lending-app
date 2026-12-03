@@ -2,7 +2,14 @@ import { workflowTest, s, ref, c, obj, col, expr } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { findClashFn } from "../functions/booking.js";
 import { itemLoansFn, listLoansFn } from "../functions/list_loans.js";
-import { approveLoanFn, cancelLoanFn, checkoutLoanFn, extendLoanFn, returnLoanFn } from "../functions/loan_transitions.js";
+import {
+  approveLoanFn,
+  cancelLoanFn,
+  checkoutLoanFn,
+  extendLoanFn,
+  rejectLoanFn,
+  returnLoanFn,
+} from "../functions/loan_transitions.js";
 import { itemTable } from "../tables/item.js";
 import { LOAN_STATUSES, loanTable } from "../tables/loan.js";
 import { conditionNoteTable } from "../tables/condition_note.js";
@@ -64,6 +71,17 @@ export const approveTest = workflowTest({
   ],
 });
 
+export const approveNoMemberTest = workflowTest({
+  name: "approve stands when the member cannot be mailed",
+  stack: [
+    ...fixtures("requested"),
+    s.db.del({ table: userTable, fieldValue: ref("member.id") }),
+    approve,
+    s.db.get({ table: loanTable, fieldValue: ref("loan.id"), as: "stored" }),
+    s.expect.to_equal({ expr: ref("stored.status"), value: c.text("approved") }),
+  ],
+});
+
 export const approveTwiceTest = workflowTest({
   name: "approve refuses a loan that is not requested",
   stack: [
@@ -106,6 +124,70 @@ export const approveAfterRivalTest = workflowTest({
       ],
       exception: c.text("booked from 2026-11-06 to 2026-11-12"),
     }),
+  ],
+});
+
+const reject = (reason?: string) =>
+  s.function.run({
+    fn: rejectLoanFn,
+    input: { loan_id: ref("loan.id"), ...(reason === undefined ? {} : { reason: c.text(reason) }) },
+    as: "updated",
+  });
+
+export const rejectTest = workflowTest({
+  name: "reject stores the reason given",
+  stack: [
+    ...fixtures("requested"),
+    reject("  Booked for the repair cafe. "),
+    s.expect.to_equal({ expr: ref("updated.status"), value: c.text("rejected") }),
+    s.expect.to_equal({ expr: ref("updated.rejection_reason"), value: c.text("Booked for the repair cafe.") }),
+  ],
+});
+
+export const rejectNoReasonTest = workflowTest({
+  name: "reject without a reason stores none",
+  stack: [
+    ...fixtures("requested"),
+    reject("   "),
+    s.expect.to_equal({ expr: ref("updated.status"), value: c.text("rejected") }),
+    s.expect.to_be_null({ expr: ref("updated.rejection_reason") }),
+  ],
+});
+
+export const rejectNoMemberTest = workflowTest({
+  name: "reject stands when the member cannot be mailed",
+  stack: [
+    ...fixtures("requested"),
+    s.db.del({ table: userTable, fieldValue: ref("member.id") }),
+    reject(),
+    s.db.get({ table: loanTable, fieldValue: ref("loan.id"), as: "stored" }),
+    s.expect.to_equal({ expr: ref("stored.status"), value: c.text("rejected") }),
+  ],
+});
+
+export const rejectNotRequestedTest = workflowTest({
+  name: "reject refuses a loan that is not requested",
+  stack: [
+    s.expect.to_throw({
+      body: [...fixtures("approved"), reject("Too late")],
+      exception: c.text("Loan is not requested"),
+    }),
+  ],
+});
+
+export const rejectNotifiesTest = workflowTest({
+  name: "reject passes an available item to the waitlist",
+  stack: [
+    ...fixtures("requested"),
+    member("waiter", "waiter@example.com"),
+    s.db.add({
+      table: waitlistTable,
+      row: { item_id: ref("item.id"), user_id: ref("waiter.id") },
+      as: "waiting",
+    }),
+    reject(),
+    s.db.get({ table: waitlistTable, fieldValue: ref("waiting.id"), as: "after" }),
+    s.expect.to_not_be_null({ expr: ref("after.notified_at") }),
   ],
 });
 
