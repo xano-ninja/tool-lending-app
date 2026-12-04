@@ -97,6 +97,28 @@ export const setPhotoTooLargeTest = workflowTest({
   ],
 });
 
+export const refusedPhotoKeepsOldTest = workflowTest({
+  name: "refused photo upload keeps the earlier photo",
+  stack: [
+    drill,
+    upload,
+    setPhoto("first"),
+    s.expect.to_throw({
+      body: [
+        s.storage.create_file_resource({
+          filename: c.text("notes.txt"),
+          filedata: c.text("not an image"),
+          as: "bad",
+        }),
+        s.function.run({ fn: setItemPhotoFn, input: { item_id: ref("drill.id"), photo: ref("bad") } }),
+      ],
+      exception: c.text("Photo must be an image"),
+    }),
+    s.db.get({ table: itemTable, fieldValue: ref("drill.id"), as: "stored" }),
+    s.expect.to_equal({ expr: ref("stored.photo.path"), value: ref("first.photo.path") }),
+  ],
+});
+
 export const clearPhotoTest = workflowTest({
   name: "item photo can be removed",
   stack: [
