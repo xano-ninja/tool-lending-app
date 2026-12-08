@@ -56,6 +56,12 @@
     "function:create_item": {
       "guid": "daa5aa96d22bbe820686bd587810946c"
     },
+    "function:due_reminder": {
+      "guid": "4178825ab9037ec8ddfd248cbbb4bd52"
+    },
+    "function:email_due_reminder": {
+      "guid": "5d7ba951be97f485c13d5831295012d8"
+    },
     "function:email_loan_decision": {
       "guid": "624ecb62c28155a77da4606de6cd1f2f"
     },
@@ -121,6 +127,9 @@
     },
     "function:reject_loan": {
       "guid": "69d61c835983262181ed16b08da64bd4"
+    },
+    "function:remind_due_tomorrow": {
+      "guid": "ea4a0f9d01dda61a97a7a9a1ce41ab7c"
     },
     "function:remove_waitlist_entry": {
       "guid": "a4a76eb07f0363d30d348e49a973dd1a"
@@ -218,6 +227,9 @@
     "query:tool_library|POST|loans": {
       "guid": "bd41779c2aa4cd9296246b37d98605cd"
     },
+    "task:nightly_due_reminder": {
+      "guid": "791249ee0a1dfbce87f382306a899dec"
+    },
     "task:nightly_overdue": {
       "guid": "0f98aadae2a0c46e413cfd5378c86443"
     },
@@ -283,6 +295,9 @@
     },
     "workflow_test:clash check with a null except_id skips no loan": {
       "guid": "66ad1850417808f14471b491980493b3"
+    },
+    "workflow_test:due reminder picks only loans out and due tomorrow": {
+      "guid": "8e64b2fd5e6c0f1d1c1871ac37901b66"
     },
     "workflow_test:every lapsed hold in a run is passed on": {
       "guid": "7a3bec0c52d72c1d2574ddb07ecc0030"

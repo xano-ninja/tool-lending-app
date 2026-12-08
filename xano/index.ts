@@ -24,6 +24,7 @@ import { addNoteQuery } from "./api/notes.js";
 import { joinWaitlistQuery, leaveWaitlistQuery, myWaitlistQuery, itemWaitlistQuery, removeWaitlistEntryQuery } from "./api/waitlist.js";
 import { findClashFn } from "./functions/booking.js";
 import { emailOverdueReminderFn, flagOverdueFn, overdueReminderFn } from "./functions/flag_overdue.js";
+import { dueReminderFn, emailDueReminderFn, remindDueTomorrowFn } from "./functions/due_reminder.js";
 import { itemDetailFn } from "./functions/item_detail.js";
 import { clearItemPhotoFn, setItemPhotoFn } from "./functions/item_photo.js";
 import { listItemsFn } from "./functions/list_items.js";
@@ -50,6 +51,7 @@ import { itemTable } from "./tables/item.js";
 import { loanTable } from "./tables/loan.js";
 import { waitlistTable } from "./tables/waitlist.js";
 import { overdueTask } from "./tasks/overdue.js";
+import { dueReminderTask } from "./tasks/due_reminder.js";
 import { waitlistTask } from "./tasks/waitlist.js";
 import {
   approveBesideRequestTest,
@@ -119,7 +121,13 @@ import {
   updateItemStillAvailableTest,
 } from "./tests/items.js";
 import { addNoteMissingItemTest, addNoteTest } from "./tests/notes.js";
-import { overdueDueTodayTest, overdueNoBorrowerTest, overdueTaskTest, overdueTest } from "./tests/overdue.js";
+import {
+  dueTomorrowTest,
+  overdueDueTodayTest,
+  overdueNoBorrowerTest,
+  overdueTaskTest,
+  overdueTest,
+} from "./tests/overdue.js";
 import {
   clearNoPhotoTest,
   clearPhotoMissingTest,
@@ -171,6 +179,9 @@ const app = workspace("tool-lending-app")
     flagOverdueFn,
     overdueReminderFn,
     emailOverdueReminderFn,
+    remindDueTomorrowFn,
+    dueReminderFn,
+    emailDueReminderFn,
     notifyWaitlistFn,
     expireHoldsFn,
     removeWaitlistEntryFn,
@@ -191,7 +202,7 @@ const app = workspace("tool-lending-app")
     itemLoansFn,
     addNoteFn,
   ])
-  .registerTasks([overdueTask, waitlistTask])
+  .registerTasks([overdueTask, dueReminderTask, waitlistTask])
   .registerQueries([
     itemsQuery,
     itemQuery,
@@ -291,6 +302,7 @@ const app = workspace("tool-lending-app")
     overdueDueTodayTest,
     overdueNoBorrowerTest,
     overdueTaskTest,
+    dueTomorrowTest,
     holdFirstTest,
     holdTakenTest,
     holdRepairTest,

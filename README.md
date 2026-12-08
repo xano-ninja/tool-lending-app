@@ -24,7 +24,8 @@ source ships stored files, so none live under `xano/`. Sample photos for them
 are in `samples/photos/`; upload them from the item editor.
 
 A nightly task (`nightly_overdue`, 03:00 UTC) flags loans that are out past
-their due date and emails the borrower.
+their due date and emails the borrower. `nightly_due_reminder` (03:30 UTC)
+emails the borrower of each loan that is out and due back the next day.
 
 When an item comes back on the shelf (returned, out of repair, or a request
 for it rejected), the first member on its waitlist is emailed and the item is
@@ -66,8 +67,8 @@ that takes the member or item id, and the tests call those functions. The
 endpoints only check the caller's role and pass the id along.
 
 `send_email` takes no mock, so every send a unit test needs to skip sits in
-its own function (`email_loan_extended`, `email_overdue_reminder`) and the
-test mocks the `function.run`. Mocks inside a `try_catch` are exported like
+its own function (`email_loan_extended`, `email_overdue_reminder`,
+`email_due_reminder`) and the test mocks the `function.run`. Mocks inside a `try_catch` are exported like
 any other, but a send that throws there is swallowed, so a unit test only
 fails on the steps outside it.
 

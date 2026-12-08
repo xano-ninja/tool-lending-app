@@ -1,6 +1,7 @@
 import { workflowTest, s, ref, c, withFilters, fl, type Value } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { flagOverdueFn } from "../functions/flag_overdue.js";
+import { remindDueTomorrowFn } from "../functions/due_reminder.js";
 import { overdueTask } from "../tasks/overdue.js";
 import { itemTable } from "../tables/item.js";
 import { loanTable } from "../tables/loan.js";
@@ -94,5 +95,20 @@ export const overdueTaskTest = workflowTest({
     s.task.call({ task: overdueTask }),
     reread("late"),
     s.expect.to_be_true({ expr: ref("late_after.overdue") }),
+  ],
+});
+
+export const dueTomorrowTest = workflowTest({
+  name: "due reminder picks only loans out and due tomorrow",
+  stack: [
+    member("member"),
+    item,
+    s.set_var("tomorrow", withFilters(c.now(), fl.epochms_add_secs(86400), fl.epochms_date("Y-m-d", "UTC"))),
+    s.set_var("later", withFilters(c.now(), fl.epochms_add_secs(2 * 86400), fl.epochms_date("Y-m-d", "UTC"))),
+    loan("due", "out", ref("tomorrow")),
+    loan("not_yet", "out", ref("later")),
+    loan("back", "returned", ref("tomorrow")),
+    s.function.run({ fn: remindDueTomorrowFn, as: "result" }),
+    s.expect.to_equal({ expr: ref("result.due"), value: c.int(1) }),
   ],
 });
