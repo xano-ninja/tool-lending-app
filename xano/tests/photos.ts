@@ -84,7 +84,7 @@ export const setPhotoTooLargeTest = workflowTest({
       body: [
         drill,
         s.set_var("kilobyte", withFilters(c.text("x"), fl.array_fill(0, 1024), fl.join(""))),
-        s.set_var("padding", withFilters(ref("kilobyte"), fl.array_fill(0, 5 * 1024 + 1), fl.join(""))),
+        s.set_var("padding", withFilters(ref("kilobyte"), fl.array_fill(0, 5 * 1024), fl.join(""))),
         s.storage.create_file_resource({
           filename: c.text("big.png"),
           filedata: withFilters(c.text(PIXEL_PNG), fl.base64_decode(), fl.concat(ref("padding"))),
