@@ -36,6 +36,8 @@
   let returning = $state<number | null>(null);
   let returnNote = $state("");
   let needsRepair = $state(false);
+  let repairing = $state<number | null>(null);
+  let repairNote = $state("");
   let rejecting = $state<number | null>(null);
   let rejectReason = $state("");
 
@@ -77,10 +79,16 @@
     }
   }
 
+  function startRepaired(item: Item) {
+    repairing = item.id;
+    repairNote = "";
+  }
+
   async function markAvailable(item: Item) {
     error = "";
     try {
-      await updateItem(item.id, { status: "available" });
+      await updateItem(item.id, { status: "available", note: repairNote.trim() || undefined });
+      repairing = null;
       await load();
     } catch (e) {
       error = errorMessage(e, "Could not update the item.");
@@ -322,12 +330,37 @@
         {:else}
           <ul class="divide-y rounded-lg border">
             {#each repair as item (item.id)}
-              <li class="flex items-center justify-between gap-3 px-4 py-3">
+              <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <a href="/items/{item.id}" class="font-medium hover:underline">{item.name}</a>
                 <div class="flex gap-2">
-                  <Button size="sm" onclick={() => markAvailable(item)}>Mark available</Button>
+                  {#if repairing !== item.id}
+                    <Button size="sm" onclick={() => startRepaired(item)}>Mark available</Button>
+                  {/if}
                   <Button href="/admin/items/{item.id}" variant="outline" size="sm">Edit</Button>
                 </div>
+                {#if repairing === item.id}
+                  <form
+                    class="w-full space-y-3"
+                    onsubmit={(e) => {
+                      e.preventDefault();
+                      markAvailable(item);
+                    }}
+                  >
+                    <div class="space-y-1.5">
+                      <Label for="repair-note-{item.id}">Repair note</Label>
+                      <Textarea
+                        id="repair-note-{item.id}"
+                        rows={2}
+                        placeholder="Optional, shown on the item page"
+                        bind:value={repairNote}
+                      />
+                    </div>
+                    <div class="flex items-center justify-end gap-2">
+                      <Button size="sm" type="submit">Back on the shelf</Button>
+                      <Button size="sm" variant="ghost" onclick={() => (repairing = null)}>Cancel</Button>
+                    </div>
+                  </form>
+                {/if}
               </li>
             {/each}
           </ul>
