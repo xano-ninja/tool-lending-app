@@ -13,6 +13,7 @@
     listMembers,
     rejectLoan,
     returnLoan,
+    updateItem,
     type AdminLoan,
     type Item,
     type LoanAction,
@@ -73,6 +74,16 @@
       error = errorMessage(e, "Could not load the dashboard.");
     } finally {
       loading = false;
+    }
+  }
+
+  async function markAvailable(item: Item) {
+    error = "";
+    try {
+      await updateItem(item.id, { status: "available" });
+      await load();
+    } catch (e) {
+      error = errorMessage(e, "Could not update the item.");
     }
   }
 
@@ -313,7 +324,10 @@
             {#each repair as item (item.id)}
               <li class="flex items-center justify-between gap-3 px-4 py-3">
                 <a href="/items/{item.id}" class="font-medium hover:underline">{item.name}</a>
-                <Button href="/admin/items/{item.id}" variant="outline" size="sm">Edit</Button>
+                <div class="flex gap-2">
+                  <Button size="sm" onclick={() => markAvailable(item)}>Mark available</Button>
+                  <Button href="/admin/items/{item.id}" variant="outline" size="sm">Edit</Button>
+                </div>
               </li>
             {/each}
           </ul>
