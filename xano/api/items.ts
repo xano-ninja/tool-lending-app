@@ -1,4 +1,4 @@
-import { query, input, inp, s, ref, guard } from "@xano/sdk";
+import { query, input, inp, s, ref, auth, guard } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { createItemFn } from "../functions/create_item.js";
 import { itemDetailFn } from "../functions/item_detail.js";
@@ -67,6 +67,7 @@ export const updateItemQuery = query({
     category: input.text(),
     description: input.text(),
     status: input.enum([...ITEM_STATUSES]),
+    note: input.text({ methods: ["trim"] }),
   },
   stack: [
     ...guard.role(userTable, "admin"),
@@ -78,6 +79,8 @@ export const updateItemQuery = query({
         category: inp("category"),
         description: inp("description"),
         status: inp("status"),
+        note: inp("note"),
+        user_id: auth("id"),
       },
       as: "updated",
     }),

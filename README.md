@@ -55,7 +55,7 @@ tests of its own; `email_loan_decision` sends it.
 Marking a loan returned takes an optional condition note, logged against the
 item under the admin's name, and a needs-repair box that puts the item in
 repair instead of back on the shelf. Its waitlist is not notified until an
-admin marks it available again.
+admin marks it available again, which also takes an optional repair note.
 
 Emails go through Xano's built-in mailer, and a failed send does not fail the
 request that triggered it or the nightly run.

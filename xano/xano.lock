@@ -362,6 +362,9 @@
     "workflow_test:item update keeps the fields it is not given": {
       "guid": "b5cce87a186c1618afc8f27055d3451e"
     },
+    "workflow_test:item update logs a condition note when given one": {
+      "guid": "ec57a87ce84a1353a48c78282478feb7"
+    },
     "workflow_test:item update refuses an unknown item": {
       "guid": "9b334f0e3ad4f939f117d4a9585591d3"
     },
