@@ -162,6 +162,21 @@ export const updateItemRepairedTest = workflowTest({
   ],
 });
 
+export const updateItemNoteTest = workflowTest({
+  name: "item update logs a condition note when given one",
+  stack: [
+    item("drill", "power tools", "in_repair"),
+    borrower,
+    s.function.run({
+      fn: updateItemFn,
+      input: { item_id: ref("drill.id"), status: c.text("available"), note: c.text("new chuck fitted"), user_id: ref("zoe.id") },
+    }),
+    s.function.run({ fn: itemDetailFn, input: { item_id: ref("drill.id") }, as: "detail" }),
+    s.expect.to_equal({ expr: ref("detail.notes.0.note"), value: c.text("new chuck fitted") }),
+    s.expect.to_not_be_defined({ expr: ref("detail.notes.1") }),
+  ],
+});
+
 export const updateItemStillAvailableTest = workflowTest({
   name: "item edit that stays available leaves the waitlist alone",
   stack: [

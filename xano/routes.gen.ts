@@ -199,6 +199,7 @@ export type RouteInputs = {
     category?: string;
     description?: string;
     status?: "available" | "on_loan" | "in_repair" | "retired";
+    note?: string;
   };
   "GET items/{id}/loans": {
     id: number;
