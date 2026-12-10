@@ -26,6 +26,8 @@ are in `samples/photos/`; upload them from the item editor.
 A nightly task (`nightly_overdue`, 03:00 UTC) flags loans that are out past
 their due date and emails the borrower. `nightly_due_reminder` (03:30 UTC)
 emails the borrower of each loan that is out and due back the next day.
+The send is stamped on the loan (`reminder_sent_at`), so a rerun does not
+email them twice; extending the loan clears it.
 
 When an item comes back on the shelf (returned, out of repair, or a request
 for it rejected), the first member on its waitlist is emailed and the item is
