@@ -18,8 +18,13 @@
 import { fileUrl, type InferResponse, type XanoFileRef } from "@xano/sdk";
 import type { itemLoansQuery, loansQuery } from "../../../xano/api/admin_loans.js";
 import type { clearItemPhotoQuery, itemQuery, itemsQuery, setItemPhotoQuery } from "../../../xano/api/items.js";
-import type { myLoansQuery, requestLoanQuery } from "../../../xano/api/loans.js";
-import type { memberLoansQuery, membersQuery } from "../../../xano/api/members.js";
+import type { myBorrowingQuery, myLoansQuery, requestLoanQuery } from "../../../xano/api/loans.js";
+import type {
+  liftSuspensionQuery,
+  memberLoansQuery,
+  membersQuery,
+  suspendMemberQuery,
+} from "../../../xano/api/members.js";
 import type { addNoteQuery } from "../../../xano/api/notes.js";
 import type {
   joinWaitlistQuery,
@@ -99,6 +104,9 @@ export type MemberLoans = Omit<MemberLoansResponse, "loans" | "waitlist"> & {
   loans: (Omit<MemberLoansResponse["loans"][number], "item_name"> & { item_name: string | null })[];
   waitlist: (Omit<MemberLoansResponse["waitlist"][number], "item_name"> & { item_name: string | null })[];
 };
+export type BorrowingStatus = InferResponse<typeof myBorrowingQuery>;
+export type Suspension = InferResponse<typeof suspendMemberQuery>;
+export type SuspendInput = Omit<RouteInputs["POST members/{id}/suspension"], "id">;
 export type ItemInput = RouteInputs["POST items"];
 export type Credentials = RouteInputs["POST auth/login"];
 export type SignupInput = RouteInputs["POST auth/signup"];
@@ -202,6 +210,10 @@ export function myLoans() {
   return request<MyLoan[]>("GET me/loans", routePath("GET me/loans"));
 }
 
+export function myBorrowing() {
+  return request<BorrowingStatus>("GET me/borrowing", routePath("GET me/borrowing"));
+}
+
 export function cancelLoan(id: number) {
   return request<Loan>("PATCH loans/{id}/cancel", routePath("PATCH loans/{id}/cancel", { id }));
 }
@@ -297,4 +309,19 @@ export function itemWaitlist(id: number) {
 
 export function listMembers() {
   return request<Member[]>("GET members", routePath("GET members"));
+}
+
+export function suspendMember(id: number, input: SuspendInput) {
+  return request<Suspension>(
+    "POST members/{id}/suspension",
+    routePath("POST members/{id}/suspension", { id }),
+    input,
+  );
+}
+
+export function liftSuspension(id: number) {
+  return request<InferResponse<typeof liftSuspensionQuery>>(
+    "DELETE members/{id}/suspension",
+    routePath("DELETE members/{id}/suspension", { id }),
+  );
 }

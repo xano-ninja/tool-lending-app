@@ -3,7 +3,9 @@
 
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import { memberLoans, removeWaitlistEntry, type MemberLoans } from "$lib/api";
+  import { Input } from "$lib/components/ui/input/index.js";
+  import { Label } from "$lib/components/ui/label/index.js";
+  import { liftSuspension, memberLoans, removeWaitlistEntry, suspendMember, type MemberLoans } from "$lib/api";
   import {
     errorMessage,
     formatDate,
@@ -13,6 +15,7 @@
     isOverdue,
     loanLabel,
     loanVariant,
+    suspendedUntil,
   } from "$lib/format";
   import { session } from "$lib/session.svelte";
 
@@ -33,6 +36,42 @@
   const past = $derived(loans.filter((l) => ["returned", "rejected", "cancelled"].includes(l.status)));
   const late = $derived(loans.filter((l) => l.overdue).length);
   const waitlist = $derived(data?.waitlist ?? []);
+  const borrowing = $derived(data?.borrowing ?? null);
+  const suspensions = $derived(data?.suspensions ?? []);
+
+  let reason = $state("");
+  let days = $state<number | null>(null);
+  let suspendError = $state("");
+  let busy = $state(false);
+
+  async function suspend(event: SubmitEvent) {
+    event.preventDefault();
+    busy = true;
+    suspendError = "";
+    try {
+      await suspendMember(id, { reason, days: days || undefined });
+      reason = "";
+      days = null;
+      data = await memberLoans(id);
+    } catch (e) {
+      suspendError = errorMessage(e, "Could not suspend this member.");
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function lift() {
+    busy = true;
+    suspendError = "";
+    try {
+      await liftSuspension(id);
+      data = await memberLoans(id);
+    } catch (e) {
+      suspendError = errorMessage(e, "Could not lift the suspension.");
+    } finally {
+      busy = false;
+    }
+  }
 
   async function remove(entryId: number) {
     try {
@@ -94,8 +133,55 @@
       </p>
       <p class="text-muted-foreground text-sm">
         {loans.length} {loans.length === 1 ? "loan" : "loans"}, {late} late
+        {#if borrowing}· {borrowing.open_loans} of {borrowing.limit} open{/if}
       </p>
     </div>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-medium">Borrowing</h2>
+      {#if borrowing?.suspension}
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
+          <p class="text-sm">
+            <Badge variant="destructive">suspended</Badge>
+            {suspendedUntil(borrowing.suspension)}: {borrowing.suspension.reason}
+          </p>
+          <Button variant="outline" size="sm" disabled={busy} onclick={lift}>Lift suspension</Button>
+        </div>
+      {:else}
+        {#if borrowing && borrowing.overdue_loans > 0}
+          <p class="text-destructive text-sm">
+            Cannot borrow until {borrowing.overdue_loans === 1 ? "an overdue loan is" : "overdue loans are"} returned.
+          </p>
+        {/if}
+        <form class="flex flex-wrap items-end gap-2" onsubmit={suspend}>
+          <div class="min-w-48 flex-1 space-y-1">
+            <Label for="reason">Reason</Label>
+            <Input id="reason" bind:value={reason} placeholder="Returned the saw damaged" required />
+          </div>
+          <div class="w-28 space-y-1">
+            <Label for="days">Days</Label>
+            <Input id="days" type="number" min="1" bind:value={days} placeholder="Until lifted" />
+          </div>
+          <Button type="submit" variant="destructive" disabled={busy || !reason.trim()}>Suspend</Button>
+        </form>
+      {/if}
+      {#if suspendError}<p class="text-destructive text-sm">{suspendError}</p>{/if}
+      {#if suspensions.length > 0}
+        <ul class="divide-y rounded-lg border text-sm">
+          {#each suspensions as s (s.id)}
+            <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+              <span>{s.reason}</span>
+              <span class="text-muted-foreground">
+                {formatTimestamp(s.created_at)}
+                {#if s.lifted_at}· lifted {formatTimestamp(s.lifted_at)}
+                {:else if s.ends_at}· until {formatTimestamp(s.ends_at)}
+                {:else}· until lifted{/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
 
     <section class="space-y-2">
       <h2 class="text-lg font-medium">Current</h2>

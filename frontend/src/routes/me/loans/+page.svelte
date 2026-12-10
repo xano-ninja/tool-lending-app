@@ -1,7 +1,17 @@
 <script lang="ts">
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import { cancelLoan, leaveWaitlist, myLoans, myWaitlist, type MyLoan, type MyWaitlistEntry } from "$lib/api";
+  import BorrowingNotice from "$lib/components/borrowing-notice.svelte";
+  import {
+    cancelLoan,
+    leaveWaitlist,
+    myBorrowing,
+    myLoans,
+    myWaitlist,
+    type BorrowingStatus,
+    type MyLoan,
+    type MyWaitlistEntry,
+  } from "$lib/api";
   import {
     daysLate,
     errorMessage,
@@ -17,6 +27,7 @@
 
   let loans = $state<MyLoan[]>([]);
   let waitlist = $state<MyWaitlistEntry[]>([]);
+  let borrowing = $state<BorrowingStatus | null>(null);
   let error = $state("");
   let actionError = $state("");
   let cancelling = $state<number | null>(null);
@@ -33,7 +44,7 @@
     loading = true;
     error = "";
     try {
-      [loans, waitlist] = await Promise.all([myLoans(), myWaitlist()]);
+      [loans, waitlist, borrowing] = await Promise.all([myLoans(), myWaitlist(), myBorrowing()]);
     } catch (e) {
       error = errorMessage(e, "Could not load your loans.");
     } finally {
@@ -57,6 +68,7 @@
     try {
       const updated = await cancelLoan(loan.id);
       loans = loans.map((l) => (l.id === loan.id ? { ...l, status: updated.status } : l));
+      borrowing = await myBorrowing();
     } catch (e) {
       actionError = errorMessage(e, "Could not cancel the request.");
     } finally {
@@ -117,8 +129,14 @@
     <p class="text-muted-foreground text-sm">Loading...</p>
   {:else}
     {#if actionError}<p class="text-destructive text-sm">{actionError}</p>{/if}
+    {#if borrowing}<BorrowingNotice status={borrowing} />{/if}
     <section class="space-y-2">
-      <h2 class="text-lg font-medium">Current</h2>
+      <div class="flex items-baseline justify-between gap-3">
+        <h2 class="text-lg font-medium">Current</h2>
+        {#if borrowing}
+          <span class="text-muted-foreground text-sm">{borrowing.open_loans} of {borrowing.limit} open</span>
+        {/if}
+      </div>
       {#if current.length === 0}
         <p class="text-muted-foreground text-sm">
           Nothing borrowed or requested. <a href="/" class="underline">Browse the catalog.</a>

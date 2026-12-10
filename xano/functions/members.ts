@@ -2,6 +2,7 @@ import { defineFunction, input, inp, col, expr, s, ref, guard } from "@xano/sdk"
 import { userTable } from "@xano-sdk/auth";
 import { itemTable } from "../tables/item.js";
 import { loanTable } from "../tables/loan.js";
+import { borrowingStatusFn, memberSuspensionsFn } from "./borrowing.js";
 import { memberWaitlistFn } from "./waitlist_queue.js";
 
 export const listMembersFn = defineFunction({
@@ -43,7 +44,7 @@ export const memberLoansFn = defineFunction({
 
 export const memberHistoryFn = defineFunction({
   name: "member_history",
-  description: "One member with their loans and waitlist entries.",
+  description: "One member with their loans, waitlist entries, suspensions and whether they may borrow.",
   input: { user_id: input.int({ required: true }) },
   stack: [
     s.db.get({
@@ -55,6 +56,14 @@ export const memberHistoryFn = defineFunction({
     guard.found("member", { message: "Member not found." }),
     s.function.run({ fn: memberLoansFn, input: { user_id: inp("user_id") }, as: "loans" }),
     s.function.run({ fn: memberWaitlistFn, input: { user_id: inp("user_id") }, as: "waitlist" }),
+    s.function.run({ fn: borrowingStatusFn, input: { user_id: inp("user_id") }, as: "borrowing" }),
+    s.function.run({ fn: memberSuspensionsFn, input: { user_id: inp("user_id") }, as: "suspensions" }),
   ],
-  response: { member: ref("member"), loans: ref("loans"), waitlist: ref("waitlist") },
+  response: {
+    member: ref("member"),
+    loans: ref("loans"),
+    waitlist: ref("waitlist"),
+    borrowing: ref("borrowing"),
+    suspensions: ref("suspensions"),
+  },
 });

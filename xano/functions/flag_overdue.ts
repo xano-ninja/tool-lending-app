@@ -1,5 +1,6 @@
 import { defineFunction, input, inp, col, expr, s, ref, c, obj, withFilters, fl, expect, resp } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
+import { LATE_RETURN_SUSPENSION_DAYS } from "../borrowing_limits.js";
 import { itemTable } from "../tables/item.js";
 import { loanTable } from "../tables/loan.js";
 
@@ -21,7 +22,12 @@ export const overdueReminderFn = defineFunction({
       fl.concat(inp("item_name")),
       fl.concat(c.text(" you borrowed was due back on ")),
       fl.concat(inp("due_date")),
-      fl.concat(c.text(". Please return it to the tool library as soon as you can.")),
+      fl.concat(
+        c.text(
+          ". Please return it to the tool library as soon as you can. You cannot borrow anything else until it is back " +
+            `and for ${LATE_RETURN_SUSPENSION_DAYS} days after.`,
+        ),
+      ),
     ),
   },
   tests: [
@@ -32,6 +38,7 @@ export const overdueReminderFn = defineFunction({
         expect.to_equal(resp("subject"), c.text("Step ladder is overdue")),
         expect.to_start_with(resp("message"), c.text("Hi Ana, the Step ladder you borrowed was due back on 2026-11-20.")),
         expect.to_contain(resp("message"), c.text("return it to the tool library")),
+        expect.to_contain(resp("message"), c.text(`until it is back and for ${LATE_RETURN_SUSPENSION_DAYS} days after`)),
       ],
     },
   ],

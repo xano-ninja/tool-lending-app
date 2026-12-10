@@ -76,3 +76,9 @@ export function errorMessage(e: unknown, fallback: string): string {
 export function inLine(ahead: number) {
   return ahead === 0 ? "next in line" : `number ${ahead + 1} in line`;
 }
+
+type SuspensionLike = { reason: string; ends_at: number | null };
+
+export function suspendedUntil(suspension: SuspensionLike): string {
+  return suspension.ends_at ? `until ${formatTimestamp(suspension.ends_at)}` : "until an admin lifts it";
+}

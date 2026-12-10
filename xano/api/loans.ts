@@ -1,5 +1,6 @@
 import { query, input, inp, s, ref, auth } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
+import { borrowingStatusFn } from "../functions/borrowing.js";
 import { cancelLoanFn } from "../functions/loan_transitions.js";
 import { memberLoansFn } from "../functions/members.js";
 import { requestLoanFn } from "../functions/request_loan.js";
@@ -49,4 +50,13 @@ export const cancelLoanQuery = query({
     s.function.run({ fn: cancelLoanFn, input: { loan_id: inp("id"), user_id: auth("id") }, as: "updated" }),
   ],
   response: ref("updated"),
+});
+
+export const myBorrowingQuery = query({
+  name: "me/borrowing",
+  verb: "GET",
+  apiGroup: api,
+  auth: userTable,
+  stack: [s.function.run({ fn: borrowingStatusFn, input: { user_id: auth("id") }, as: "status" })],
+  response: ref("status"),
 });

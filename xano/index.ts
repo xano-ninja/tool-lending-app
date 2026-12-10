@@ -18,11 +18,12 @@ import {
   setItemPhotoQuery,
   updateItemQuery,
 } from "./api/items.js";
-import { cancelLoanQuery, myLoansQuery, requestLoanQuery } from "./api/loans.js";
-import { memberLoansQuery, membersQuery } from "./api/members.js";
+import { cancelLoanQuery, myBorrowingQuery, myLoansQuery, requestLoanQuery } from "./api/loans.js";
+import { liftSuspensionQuery, memberLoansQuery, membersQuery, suspendMemberQuery } from "./api/members.js";
 import { addNoteQuery } from "./api/notes.js";
 import { joinWaitlistQuery, leaveWaitlistQuery, myWaitlistQuery, itemWaitlistQuery, removeWaitlistEntryQuery } from "./api/waitlist.js";
 import { findClashFn } from "./functions/booking.js";
+import { borrowingStatusFn, liftSuspensionFn, memberSuspensionsFn, suspendMemberFn } from "./functions/borrowing.js";
 import { emailOverdueReminderFn, flagOverdueFn, overdueReminderFn } from "./functions/flag_overdue.js";
 import { dueReminderFn, emailDueReminderFn, remindDueTomorrowFn } from "./functions/due_reminder.js";
 import { itemDetailFn } from "./functions/item_detail.js";
@@ -49,6 +50,7 @@ import { aheadInLineAddon, itemWaitlistFn, memberWaitlistFn } from "./functions/
 import { conditionNoteTable } from "./tables/condition_note.js";
 import { itemTable } from "./tables/item.js";
 import { loanTable } from "./tables/loan.js";
+import { suspensionTable } from "./tables/suspension.js";
 import { waitlistTable } from "./tables/waitlist.js";
 import { overdueTask } from "./tasks/overdue.js";
 import { dueReminderTask } from "./tasks/due_reminder.js";
@@ -93,6 +95,26 @@ import {
   returnToRepairTest,
   returnTwiceTest,
 } from "./tests/admin_loans.js";
+import {
+  approveSuspendedTest,
+  borrowingClearTest,
+  borrowingCountsTest,
+  liftNotSuspendedTest,
+  liftTest,
+  limitStatusTest,
+  memberSuspensionsTest,
+  requestAfterSuspensionTest,
+  requestBesideFinishedTest,
+  requestLimitTest,
+  requestOverdueTest,
+  requestSuspendedTest,
+  returnLateTest,
+  returnOnTimeTest,
+  suspendIndefiniteTest,
+  suspendTest,
+  suspendTwiceTest,
+  suspendZeroDaysTest,
+} from "./tests/borrowing.js";
 import {
   loanAfterBookingTest,
   loanBesidePendingTest,
@@ -162,12 +184,16 @@ import {
 } from "./tests/waitlist.js";
 
 const app = workspace("tool-lending-app")
-  .registerTables([itemTable, loanTable, waitlistTable, conditionNoteTable])
+  .registerTables([itemTable, loanTable, waitlistTable, conditionNoteTable, suspensionTable])
   .registerApiGroups([api])
   .registerAddons([aheadInLineAddon])
   .registerFunctions([
     requestLoanFn,
     findClashFn,
+    borrowingStatusFn,
+    suspendMemberFn,
+    liftSuspensionFn,
+    memberSuspensionsFn,
     approveLoanFn,
     rejectLoanFn,
     loanDecisionFn,
@@ -229,6 +255,9 @@ const app = workspace("tool-lending-app")
     returnLoanQuery,
     memberLoansQuery,
     membersQuery,
+    myBorrowingQuery,
+    suspendMemberQuery,
+    liftSuspensionQuery,
   ])
   .registerWorkflowTests([
     listItemsFilterTest,
@@ -331,6 +360,24 @@ const app = workspace("tool-lending-app")
     memberWaitlistTest,
     memberMissingTest,
     memberEmptyHistoryTest,
+    borrowingClearTest,
+    borrowingCountsTest,
+    requestLimitTest,
+    limitStatusTest,
+    requestBesideFinishedTest,
+    requestOverdueTest,
+    requestSuspendedTest,
+    requestAfterSuspensionTest,
+    approveSuspendedTest,
+    returnLateTest,
+    returnOnTimeTest,
+    suspendTest,
+    suspendIndefiniteTest,
+    suspendTwiceTest,
+    suspendZeroDaysTest,
+    liftTest,
+    liftNotSuspendedTest,
+    memberSuspensionsTest,
   ]);
 
 export default registerAuth(app, { canonical: "authn" });

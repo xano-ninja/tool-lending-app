@@ -46,6 +46,15 @@ the booked dates on a calendar and picks the first free week by default.
 An admin can push back the due date of a checked-out loan from the dashboard
 if the new dates are free; the member is emailed the new due date.
 
+A member can have at most three loans and requests open at a time
+(`MAX_OPEN_LOANS` in `xano/borrowing_limits.ts`). While a member has a loan
+out past its due date they cannot request anything else, and their pending
+requests cannot be approved. Returning a loan late suspends the borrower for
+seven days (`LATE_RETURN_SUSPENSION_DAYS`), which the overdue email mentions.
+An admin can also suspend a member from the member page, for a number of days
+or until lifted, and lift a suspension early. The item page and My loans say
+why a member cannot borrow.
+
 Approving or rejecting a request emails the member with the item and dates.
 A rejection can carry a reason, typed on the dashboard: it goes in the email,
 is stored on the loan (`rejection_reason`) and shows on the member's loans

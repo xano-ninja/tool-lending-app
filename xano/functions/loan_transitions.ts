@@ -1,8 +1,11 @@
-import { defineFunction, input, inp, expr, s, ref, c, guard, obj, withFilters, fl, expect, resp, type Value } from "@xano/sdk";
+import { defineFunction, input, inp, expr, or, s, ref, c, guard, obj, withFilters, fl, expect, resp, type Value } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { itemTable } from "../tables/item.js";
+import { LATE_RETURN_SUSPENSION_DAYS, DAY_MS } from "../borrowing_limits.js";
 import { loanTable } from "../tables/loan.js";
+import { suspensionTable } from "../tables/suspension.js";
 import { refuseClash } from "./booking.js";
+import { refuseSuspended } from "./borrowing.js";
 import { emailLoanDecisionFn, type LoanDecision } from "./loan_decision.js";
 import { addNoteFn } from "./notes.js";
 import { notifyWaitlistFn } from "./waitlist_notice.js";
@@ -40,6 +43,7 @@ export const approveLoanFn = defineFunction({
       error_type: "badrequest",
       error: c.text("Loan is not requested."),
     }),
+    ...refuseSuspended(ref("loan.user_id")),
     ...refuseClash(ref("loan.item_id"), ref("loan.start_date"), ref("loan.due_date")),
     s.db.patch({
       table: loanTable,
@@ -213,7 +217,7 @@ export const extendLoanFn = defineFunction({
 
 export const returnLoanFn = defineFunction({
   name: "return_loan",
-  description: "Check a loan back in, log the item's condition, and send it to repair or back on the shelf.",
+  description: "Check a loan back in, log the item's condition, send it to repair or back on the shelf, and suspend a late borrower.",
   input: {
     loan_id: input.int({ required: true }),
     user_id: input.int({ required: true }),
@@ -251,6 +255,27 @@ export const returnLoanFn = defineFunction({
       data: obj({ status: c.text("returned"), returned_at: c.now() }),
       as: "updated",
     }),
+    s.set_var("today", withFilters(c.now(), fl.epochms_date("Y-m-d", "UTC"))),
+    s.set_var("suspension", c.null()),
+    s.conditional({
+      when: or(
+        expr(ref("loan.overdue"), "=", c.bool(true)),
+        expr(ref("loan.due_date"), "<", ref("today")),
+      ),
+      then: [
+        s.db.add({
+          table: suspensionTable,
+          row: {
+            user_id: ref("loan.user_id"),
+            loan_id: inp("loan_id"),
+            reason: "Returned late",
+            ends_at: withFilters(c.now(), fl.add(LATE_RETURN_SUSPENSION_DAYS * DAY_MS)),
+          },
+          as: "suspended",
+        }),
+        s.update_var("suspension", ref("suspended")),
+      ],
+    }),
     s.set_var("note", c.null()),
     s.conditional({
       when: expr(withFilters(inp("note"), fl.first_notnull(""), fl.trim()), "!=", c.text("")),
@@ -268,6 +293,7 @@ export const returnLoanFn = defineFunction({
   response: {
     loan: ref("updated"),
     note: ref("note"),
+    suspension: ref("suspension"),
     notified_user_id: ref("notice.notified_user_id"),
   },
 });

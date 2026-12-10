@@ -9,15 +9,18 @@
   import { Label } from "$lib/components/ui/label/index.js";
   import { Textarea } from "$lib/components/ui/textarea/index.js";
   import AvailabilityCalendar from "$lib/components/availability-calendar.svelte";
+  import BorrowingNotice from "$lib/components/borrowing-notice.svelte";
   import ItemPhoto from "$lib/components/item-photo.svelte";
   import {
     addNote,
     getItem,
     joinWaitlist,
     leaveWaitlist,
+    myBorrowing,
     myLoans,
     myWaitlist,
     requestLoan,
+    type BorrowingStatus,
     type ItemDetail,
     type MyLoan,
     type MyWaitlistEntry,
@@ -56,6 +59,8 @@
   const clashing = $derived(detail ? clash(detail.booked, startDate, dueDate) : undefined);
   let requestError = $state("");
   let myLoan = $state<Pick<MyLoan, "id" | "status" | "start_date" | "due_date" | "overdue"> | null>(null);
+  let borrowing = $state<BorrowingStatus | null>(null);
+  const blocked = $derived(borrowing !== null && !borrowing.can_borrow);
 
   let note = $state("");
   let noteError = $state("");
@@ -103,10 +108,19 @@
     }
   }
 
+  async function loadBorrowing() {
+    try {
+      borrowing = await myBorrowing();
+    } catch {
+      borrowing = null;
+    }
+  }
+
   $effect(() => {
     if (session.user && Number.isInteger(id)) {
       loadWaitlist();
       loadMyLoan();
+      loadBorrowing();
     }
   });
 
@@ -117,6 +131,7 @@
     try {
       myLoan = await requestLoan({ item_id: id, start_date: startDate, due_date: dueDate });
       myEntry = null;
+      loadBorrowing();
     } catch (e) {
       requestError = errorMessage(e, "Could not send the request.");
     } finally {
@@ -253,7 +268,7 @@
                 {booked}
                 bind:start={startDate}
                 bind:due={dueDate}
-                selectable={!!session.user && !myLoan}
+                selectable={!!session.user && !myLoan && !blocked}
               />
               {#if booked.length > 0}
                 <ul class="space-y-1 text-sm">
@@ -286,6 +301,9 @@
                   <p>An admin will review your request.</p>
                 {/if}
               </div>
+              <Button href="/me/loans" variant="outline" class="w-full">My loans</Button>
+            {:else if borrowing && blocked}
+              <BorrowingNotice status={borrowing} />
               <Button href="/me/loans" variant="outline" class="w-full">My loans</Button>
             {:else}
               {#if heldUntil}
