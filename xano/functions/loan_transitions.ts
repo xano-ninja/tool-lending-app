@@ -16,17 +16,22 @@ const mailDecision = (decision: LoanDecision, reason: Value = c.null()) =>
     try: [
       s.db.get({ table: itemTable, fieldValue: ref("loan.item_id"), as: "item" }),
       s.db.get({ table: userTable, fieldValue: ref("loan.user_id"), as: "member" }),
-      s.function.run({
-        fn: emailLoanDecisionFn,
-        input: {
-          to: ref("member.email"),
-          decision: c.text(decision),
-          item_name: ref("item.name"),
-          user_name: ref("member.name"),
-          start_date: ref("loan.start_date"),
-          due_date: ref("loan.due_date"),
-          reason,
-        },
+      s.conditional({
+        when: [expr(ref("member"), "!=", c.null()), expr(ref("item"), "!=", c.null())],
+        then: [
+          s.function.run({
+            fn: emailLoanDecisionFn,
+            input: {
+              to: ref("member.email"),
+              decision: c.text(decision),
+              item_name: ref("item.name"),
+              user_name: ref("member.name"),
+              start_date: ref("loan.start_date"),
+              due_date: ref("loan.due_date"),
+              reason,
+            },
+          }),
+        ],
       }),
     ],
   });
