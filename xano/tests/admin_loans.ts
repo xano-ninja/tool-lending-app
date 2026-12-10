@@ -278,6 +278,16 @@ export const extendTest = workflowTest({
   ],
 });
 
+export const extendResetsReminderTest = workflowTest({
+  name: "extend lets the due reminder go out again",
+  stack: [
+    ...fixtures("out", "on_loan"),
+    s.db.patch({ table: loanTable, fieldValue: ref("loan.id"), data: obj({ reminder_sent_at: c.now() }) }),
+    extend("2099-01-08"),
+    s.expect.to_be_null({ expr: ref("updated.reminder_sent_at") }),
+  ],
+});
+
 export const extendNoMemberTest = workflowTest({
   name: "extend stands when the member cannot be mailed",
   stack: [

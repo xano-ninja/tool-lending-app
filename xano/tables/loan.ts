@@ -16,6 +16,7 @@ export const loanTable = table({
     status: f.enum([...LOAN_STATUSES], { required: true, default: "requested" }),
     overdue: f.bool({ default: false }),
     rejection_reason: f.text({ nullable: true }),
+    reminder_sent_at: f.timestamp({ nullable: true }),
   },
   index: [
     { type: "btree", fields: [{ name: "item_id" }] },

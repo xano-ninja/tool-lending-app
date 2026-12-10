@@ -180,9 +180,9 @@ export const extendLoanFn = defineFunction({
     s.db.patch({
       table: loanTable,
       fieldValue: inp("loan_id"),
-      data: obj({ due_date: inp("due_date"), overdue: c.bool(false) }),
+      data: obj({ due_date: inp("due_date"), overdue: c.bool(false), reminder_sent_at: c.null() }),
       as: "updated",
-      mock: { "extends with a mocked loan": obj({ id: c.int(7), due_date: c.text("2099-01-10"), overdue: c.bool(false) }) },
+      mock: { "extends with a mocked loan": obj({ id: c.int(7), due_date: c.text("2099-01-10"), overdue: c.bool(false), reminder_sent_at: c.null() }) },
     }),
     // The extension stands even if the mail does not go out.
     s.try_catch({
@@ -210,6 +210,7 @@ export const extendLoanFn = defineFunction({
       expect: [
         expect.to_equal(resp("due_date"), c.text("2099-01-10")),
         expect.to_be_false(resp("overdue")),
+        expect.to_be_null(resp("reminder_sent_at")),
       ],
     },
   ],
