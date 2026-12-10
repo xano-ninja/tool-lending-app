@@ -104,10 +104,13 @@ export const ROUTES = {
   "PATCH loans/{id}/extend": { verb: "PATCH", path: "/api:tools/loans/{id}/extend" },
   "PATCH loans/{id}/reject": { verb: "PATCH", path: "/api:tools/loans/{id}/reject" },
   "PATCH loans/{id}/return": { verb: "PATCH", path: "/api:tools/loans/{id}/return" },
+  "GET me/borrowing": { verb: "GET", path: "/api:tools/me/borrowing" },
   "GET me/loans": { verb: "GET", path: "/api:tools/me/loans" },
   "GET me/waitlist": { verb: "GET", path: "/api:tools/me/waitlist" },
   "GET members": { verb: "GET", path: "/api:tools/members" },
   "GET members/{id}/loans": { verb: "GET", path: "/api:tools/members/{id}/loans" },
+  "DELETE members/{id}/suspension": { verb: "DELETE", path: "/api:tools/members/{id}/suspension" },
+  "POST members/{id}/suspension": { verb: "POST", path: "/api:tools/members/{id}/suspension" },
   "DELETE waitlist/{id}": { verb: "DELETE", path: "/api:tools/waitlist/{id}" },
 } as const;
 
@@ -144,10 +147,13 @@ export function routePath(name: "PATCH loans/{id}/checkout", params: { "id": str
 export function routePath(name: "PATCH loans/{id}/extend", params: { "id": string | number }): string;
 export function routePath(name: "PATCH loans/{id}/reject", params: { "id": string | number }): string;
 export function routePath(name: "PATCH loans/{id}/return", params: { "id": string | number }): string;
+export function routePath(name: "GET me/borrowing"): string;
 export function routePath(name: "GET me/loans"): string;
 export function routePath(name: "GET me/waitlist"): string;
 export function routePath(name: "GET members"): string;
 export function routePath(name: "GET members/{id}/loans", params: { "id": string | number }): string;
+export function routePath(name: "DELETE members/{id}/suspension", params: { "id": string | number }): string;
+export function routePath(name: "POST members/{id}/suspension", params: { "id": string | number }): string;
 export function routePath(name: "DELETE waitlist/{id}", params: { "id": string | number }): string;
 
 export function routePath(name: RouteName, params?: Record<string, string | number>): string {
@@ -254,11 +260,20 @@ export type RouteInputs = {
     note?: string;
     needs_repair?: boolean;
   };
+  "GET me/borrowing": {};
   "GET me/loans": {};
   "GET me/waitlist": {};
   "GET members": {};
   "GET members/{id}/loans": {
     id: number;
+  };
+  "DELETE members/{id}/suspension": {
+    id: number;
+  };
+  "POST members/{id}/suspension": {
+    id: number;
+    reason: string;
+    days?: number;
   };
   "DELETE waitlist/{id}": {
     id: number;

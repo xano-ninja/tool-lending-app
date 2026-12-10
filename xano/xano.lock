@@ -29,6 +29,9 @@
     "dbo:loan": {
       "guid": "4ad9d505f67be5a8513dbbbe0459b631"
     },
+    "dbo:suspension": {
+      "guid": "c11b900a7087b386b2990e5dd6a70b76"
+    },
     "dbo:user": {
       "guid": "efb558104909137dac95907814c26051"
     },
@@ -43,6 +46,9 @@
     },
     "function:approve_loan": {
       "guid": "e2e20d78659f2b3cb7c32d8a8adc6543"
+    },
+    "function:borrowing_status": {
+      "guid": "62ce0e5ad99d2ffccf91d52acf21a094"
     },
     "function:cancel_loan": {
       "guid": "f12bf2068ba6f9cfb3eda2462eaf4439"
@@ -98,6 +104,9 @@
     "function:leave_waitlist": {
       "guid": "3d8fc7dc3b03f9e1f34fe8c7317aa11f"
     },
+    "function:lift_suspension": {
+      "guid": "c50a6affb9e0aa0ace327dc90bf96b37"
+    },
     "function:list_items": {
       "guid": "714c13aa7fdce4cd984690e737a8404f"
     },
@@ -115,6 +124,9 @@
     },
     "function:member_loans": {
       "guid": "282e2e1e046f4bb1794068d9c917465b"
+    },
+    "function:member_suspensions": {
+      "guid": "8c861696698e3534dc7b5c2cdd0d0905"
     },
     "function:member_waitlist": {
       "guid": "39f96a95261bc50d9f28462d3465e9de"
@@ -143,6 +155,9 @@
     "function:set_item_photo": {
       "guid": "9ef3dcb91c419ad2f6a92431983bd0b2"
     },
+    "function:suspend_member": {
+      "guid": "c110178751fd3167ca9207f354bbe41e"
+    },
     "function:update_item": {
       "guid": "6658dac1e93f39513d532e08abf390b7"
     },
@@ -161,6 +176,9 @@
     "query:tool_library|DELETE|items/{id}/waitlist": {
       "guid": "1e4c4b95de8a5ff6b136628080d274cd"
     },
+    "query:tool_library|DELETE|members/{id}/suspension": {
+      "guid": "3c23645c7a2a1e39356e902cce68999f"
+    },
     "query:tool_library|DELETE|waitlist/{id}": {
       "guid": "3b26e6679fd188568820a3e5eb766e99"
     },
@@ -178,6 +196,9 @@
     },
     "query:tool_library|GET|loans": {
       "guid": "741927a381b4e17193be86c24b89cadc"
+    },
+    "query:tool_library|GET|me/borrowing": {
+      "guid": "19088a2918e432eb9cf21e2f498d9573"
     },
     "query:tool_library|GET|me/loans": {
       "guid": "dadebb51ce6547d61e6f1718fe46112b"
@@ -227,6 +248,9 @@
     "query:tool_library|POST|loans": {
       "guid": "bd41779c2aa4cd9296246b37d98605cd"
     },
+    "query:tool_library|POST|members/{id}/suspension": {
+      "guid": "40f4e90eec0f4a1efcf5348a7aec6622"
+    },
     "task:nightly_due_reminder": {
       "guid": "791249ee0a1dfbce87f382306a899dec"
     },
@@ -239,14 +263,29 @@
     "workflow_test:a hold inside its window is kept": {
       "guid": "11d3a3a5a42a8e21c6fb80c8255e11c5"
     },
+    "workflow_test:a late return suspends the borrower": {
+      "guid": "6f8f2566de2311fb53f3fdfc85f092f6"
+    },
+    "workflow_test:a member at the open-loan limit may not borrow": {
+      "guid": "7eb59a5eea7850b3b98c695687a5b8fa"
+    },
+    "workflow_test:a member with nothing open may borrow": {
+      "guid": "038667239e106282d2be0048803d8be9"
+    },
     "workflow_test:add note records the note against the item": {
       "guid": "174699e4bab9b969950008b1a9a1bb65"
     },
     "workflow_test:add note refuses an unknown item": {
       "guid": "15ab9a04005205ce56d55f98f1f59f30"
     },
+    "workflow_test:an ended suspension does not block a request": {
+      "guid": "e8a144d4a3fbf15cc1d064255cf536cf"
+    },
     "workflow_test:an item back from repair is held for the first in line": {
       "guid": "a177382b5ee05fcfdb7255c5add61988"
+    },
+    "workflow_test:an on-time return suspends no one": {
+      "guid": "d48650122cc95356cb3b8fe636bc4a9c"
     },
     "workflow_test:approve is not blocked by an overlapping request": {
       "guid": "91e3e7e8f12fec011a7c83643d4169a3"
@@ -256,6 +295,9 @@
     },
     "workflow_test:approve refuses a loan that is not requested": {
       "guid": "037eb372c8fe64b1b58f771cc327ea8f"
+    },
+    "workflow_test:approve refuses a request from a suspended member": {
+      "guid": "7f1f0c53e3d42bf0bfc6bd06cfa87f81"
     },
     "workflow_test:approve refuses an unknown loan": {
       "guid": "d9f17d4856325652642ab0a22b3f0a88"
@@ -268,6 +310,9 @@
     },
     "workflow_test:approving one of two clashing requests blocks the other": {
       "guid": "77b08dd509f08d03e85a82d3e528bf03"
+    },
+    "workflow_test:borrowing status counts open and overdue loans": {
+      "guid": "5c707456e9b098147fc666195e32eee6"
     },
     "workflow_test:cancel leaves the waitlist alone while the item is out": {
       "guid": "b6ef9b6a9679d7ef262494a96cfcde44"
@@ -319,6 +364,9 @@
     },
     "workflow_test:extend stands when the member cannot be mailed": {
       "guid": "09d3ff2576e98023824898e330a98b47"
+    },
+    "workflow_test:finished loans do not count toward the limit": {
+      "guid": "700334bb6603de2896d05c79822df1a9"
     },
     "workflow_test:item back from repair notifies the waitlist": {
       "guid": "38e71c4c4a70005dd0e13a5a07a3a958"
@@ -398,6 +446,12 @@
     "workflow_test:leaving with a hold passes the item on": {
       "guid": "1296bb5878da0c9858857f3e8c584d66"
     },
+    "workflow_test:lift refuses a member who is not suspended": {
+      "guid": "5947c9acb1ebf72f3bed0883cc57f710"
+    },
+    "workflow_test:lifting a suspension lets the member borrow again": {
+      "guid": "fdfcaafb541c22e9576bf15dd4c740ef"
+    },
     "workflow_test:loan list filters by status, soonest due first": {
       "guid": "05972e4db76bb90c1a64150be60e6432"
     },
@@ -410,6 +464,12 @@
     "workflow_test:loan request refuses a due date on a booking's first day": {
       "guid": "4ac621e666ac195463789bd6c4637e5e"
     },
+    "workflow_test:loan request refuses a member at the open-loan limit": {
+      "guid": "a381ea04fda85720f2c0cc3ee956d3ac"
+    },
+    "workflow_test:loan request refuses a member with an overdue loan": {
+      "guid": "45e1f01bb658c6f2cfac9dd8d897f65c"
+    },
     "workflow_test:loan request refuses a retired item": {
       "guid": "0547a658ee32cc9036c78c52aa0a2d85"
     },
@@ -421,6 +481,9 @@
     },
     "workflow_test:loan request refuses a start on the day a loan is due back": {
       "guid": "8a950269c842123acf1b52d7113557df"
+    },
+    "workflow_test:loan request refuses a suspended member": {
+      "guid": "47ff891701628fbfb33ffd5d084c24ca"
     },
     "workflow_test:loan request refuses any dates while the item is overdue": {
       "guid": "b1838da6828c0eabf43995b0cf20de2b"
@@ -451,6 +514,9 @@
     },
     "workflow_test:member history lists only that member's loans, newest first": {
       "guid": "5b55fcbdb61135bc4342bcef73f444c6"
+    },
+    "workflow_test:member history lists suspensions and borrowing status": {
+      "guid": "77bc0922817a914ca36f3a6baa2925b5"
     },
     "workflow_test:member history refuses an unknown member": {
       "guid": "9bd6dbb2875c050f72b497953878c67c"
@@ -520,6 +586,18 @@
     },
     "workflow_test:return with an empty waitlist notifies no one": {
       "guid": "4d57c34027fa7c3e2972018e51eda131"
+    },
+    "workflow_test:suspend refuses a member already suspended": {
+      "guid": "6d8d69b68a89fab86c594e3865532025"
+    },
+    "workflow_test:suspend refuses zero days": {
+      "guid": "bf4996e42230aed40b5474a0cb556a97"
+    },
+    "workflow_test:suspend stops a member borrowing for some days": {
+      "guid": "92b7bf927095dea25297d16b733bd3d2"
+    },
+    "workflow_test:suspend without days lasts until lifted": {
+      "guid": "ec942684b186a10630e6186af6147da0"
     },
     "workflow_test:waitlist notice holds the item for the first in line": {
       "guid": "f9e8192f58cf3d88620803a828bcde55"
