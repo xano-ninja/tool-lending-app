@@ -80,6 +80,7 @@ export const remindDueTomorrowFn = defineFunction({
       where: [
         expr(col("status"), "=", c.text("out")),
         expr(col("due_date"), "=", ref("tomorrow")),
+        expr(col("reminder_sent_at"), "=", c.null()),
       ],
       bind: [
         {
@@ -124,6 +125,12 @@ export const remindDueTomorrowFn = defineFunction({
                 due_date: ref("loan.due_date"),
               },
               mock: { "reminds each loan due tomorrow": c.obj({ sent: true }) },
+            }),
+            s.db.patch({
+              table: loanTable,
+              fieldValue: ref("loan.id"),
+              data: obj({ reminder_sent_at: c.now() }),
+              mock: { "reminds each loan due tomorrow": obj({ id: ref("loan.id") }) },
             }),
             s.math.add({ name: "reminded", value: c.int(1) }),
           ],

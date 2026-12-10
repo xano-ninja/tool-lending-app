@@ -78,6 +78,7 @@ import {
   extendPastTest,
   extendEarlierTest,
   extendNoMemberTest,
+  extendResetsReminderTest,
   extendNotOutTest,
   extendTest,
   itemLoansTest,
@@ -146,6 +147,7 @@ import {
 import { addNoteMissingItemTest, addNoteTest } from "./tests/notes.js";
 import {
   dueTomorrowTest,
+  dueReminderOnceTest,
   overdueDueTodayTest,
   overdueNoBorrowerTest,
   overdueTaskTest,
@@ -309,6 +311,7 @@ const app = workspace("tool-lending-app")
     checkoutRepairTest,
     extendTest,
     extendNoMemberTest,
+    extendResetsReminderTest,
     extendNotOutTest,
     extendEarlierTest,
     extendClashTest,
@@ -334,6 +337,7 @@ const app = workspace("tool-lending-app")
     overdueNoBorrowerTest,
     overdueTaskTest,
     dueTomorrowTest,
+    dueReminderOnceTest,
     holdFirstTest,
     holdTakenTest,
     holdRepairTest,

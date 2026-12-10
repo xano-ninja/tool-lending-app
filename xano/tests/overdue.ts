@@ -1,4 +1,4 @@
-import { workflowTest, s, ref, c, withFilters, fl, type Value } from "@xano/sdk";
+import { workflowTest, s, ref, c, obj, withFilters, fl, type Value } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { flagOverdueFn } from "../functions/flag_overdue.js";
 import { remindDueTomorrowFn } from "../functions/due_reminder.js";
@@ -110,5 +110,18 @@ export const dueTomorrowTest = workflowTest({
     loan("back", "returned", ref("tomorrow")),
     s.function.run({ fn: remindDueTomorrowFn, as: "result" }),
     s.expect.to_equal({ expr: ref("result.due"), value: c.int(1) }),
+  ],
+});
+
+export const dueReminderOnceTest = workflowTest({
+  name: "due reminder skips a loan already reminded",
+  stack: [
+    member("member"),
+    item,
+    s.set_var("tomorrow", withFilters(c.now(), fl.epochms_add_secs(86400), fl.epochms_date("Y-m-d", "UTC"))),
+    loan("reminded", "out", ref("tomorrow")),
+    s.db.patch({ table: loanTable, fieldValue: ref("reminded.id"), data: obj({ reminder_sent_at: c.now() }) }),
+    s.function.run({ fn: remindDueTomorrowFn, as: "result" }),
+    s.expect.to_equal({ expr: ref("result.due"), value: c.int(0) }),
   ],
 });

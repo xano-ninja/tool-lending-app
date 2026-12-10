@@ -344,8 +344,14 @@
     "workflow_test:due reminder picks only loans out and due tomorrow": {
       "guid": "8e64b2fd5e6c0f1d1c1871ac37901b66"
     },
+    "workflow_test:due reminder skips a loan already reminded": {
+      "guid": "351a6f35a0f600e3c6e7aa37d86fabb7"
+    },
     "workflow_test:every lapsed hold in a run is passed on": {
       "guid": "7a3bec0c52d72c1d2574ddb07ecc0030"
+    },
+    "workflow_test:extend lets the due reminder go out again": {
+      "guid": "01e0697bd67ecd3bf3a4d9891702c42d"
     },
     "workflow_test:extend moves the due date and clears overdue": {
       "guid": "3371226e8c342a0e2f071a787090ac17"
