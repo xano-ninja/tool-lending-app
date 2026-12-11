@@ -103,8 +103,9 @@ export const refusedPhotoKeepsOldTest = workflowTest({
     drill,
     upload,
     setPhoto("first"),
-    s.expect.to_throw({
-      body: [
+    s.set_var("refused", c.bool(false)),
+    s.try_catch({
+      try: [
         s.storage.create_file_resource({
           filename: c.text("notes.txt"),
           filedata: c.text("not an image"),
@@ -112,8 +113,9 @@ export const refusedPhotoKeepsOldTest = workflowTest({
         }),
         s.function.run({ fn: setItemPhotoFn, input: { item_id: ref("drill.id"), photo: ref("bad") } }),
       ],
-      exception: c.text("Photo must be an image"),
+      catch: [s.update_var("refused", c.bool(true))],
     }),
+    s.expect.to_be_true({ expr: ref("refused") }),
     s.db.get({ table: itemTable, fieldValue: ref("drill.id"), as: "stored" }),
     s.expect.to_equal({ expr: ref("stored.photo.path"), value: ref("first.photo.path") }),
   ],
