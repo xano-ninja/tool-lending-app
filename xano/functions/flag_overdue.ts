@@ -68,15 +68,11 @@ export const emailOverdueReminderFn = defineFunction({
   response: { sent: c.bool(true) },
 });
 
-// A c.array of objects is stored as one JSON string, which the engine cannot decode.
+// A c.array of objects is stored as one JSON string and an obj() row as an
+// expression, and the engine decodes neither inside a mock; c.obj rows pushed
+// onto an empty array are the form it reads back.
 const lateLoan = (id: number, due: string, item: string, name: string) =>
-  obj({
-    id: c.int(id),
-    due_date: c.text(due),
-    item_name: c.text(item),
-    user_name: c.text(name),
-    user_email: c.text(`${name.toLowerCase()}@example.com`),
-  });
+  c.obj({ id, due_date: due, item_name: item, user_name: name, user_email: `${name.toLowerCase()}@example.com` });
 
 export const flagOverdueFn = defineFunction({
   name: "flag_overdue_loans",
