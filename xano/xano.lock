@@ -422,6 +422,9 @@
     "workflow_test:item update refuses an unknown item": {
       "guid": "9b334f0e3ad4f939f117d4a9585591d3"
     },
+    "workflow_test:item update with a blank note logs nothing": {
+      "guid": "fe1ebf37193828a2f8695e38e7fb468a"
+    },
     "workflow_test:item waitlist lists members in the order they joined": {
       "guid": "40b274a83db08eb64af634fec3fb0cfb"
     },

@@ -141,6 +141,7 @@ import {
   updateItemKeepsTest,
   updateItemMissingTest,
   updateItemNoteTest,
+  updateItemBlankNoteTest,
   updateItemRepairedTest,
   updateItemStillAvailableTest,
 } from "./tests/items.js";
@@ -270,6 +271,7 @@ const app = workspace("tool-lending-app")
     updateItemKeepsTest,
     updateItemRepairedTest,
     updateItemNoteTest,
+    updateItemBlankNoteTest,
     updateItemStillAvailableTest,
     updateItemMissingTest,
     setPhotoTest,
