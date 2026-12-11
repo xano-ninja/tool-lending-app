@@ -1,4 +1,4 @@
-import { workflowTest, s, ref, c } from "@xano/sdk";
+import { workflowTest, s, ref, c, col, expr } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { itemDetailFn } from "../functions/item_detail.js";
 import { listItemsFn } from "../functions/list_items.js";
@@ -162,18 +162,41 @@ export const updateItemRepairedTest = workflowTest({
   ],
 });
 
+const repairedWithNote = (note: string) =>
+  s.function.run({
+    fn: updateItemFn,
+    input: { item_id: ref("drill.id"), status: c.text("available"), note: c.text(note), user_id: ref("zoe.id") },
+    as: "updated",
+  });
+
+const notesFor = s.db.query({
+  table: conditionNoteTable,
+  where: expr(col("item_id"), "=", ref("drill.id")),
+  as: "notes",
+});
+
 export const updateItemNoteTest = workflowTest({
   name: "item update logs a condition note when given one",
   stack: [
     item("drill", "power tools", "in_repair"),
     borrower,
-    s.function.run({
-      fn: updateItemFn,
-      input: { item_id: ref("drill.id"), status: c.text("available"), note: c.text("new chuck fitted"), user_id: ref("zoe.id") },
-    }),
-    s.function.run({ fn: itemDetailFn, input: { item_id: ref("drill.id") }, as: "detail" }),
-    s.expect.to_equal({ expr: ref("detail.notes.0.note"), value: c.text("new chuck fitted") }),
-    s.expect.to_not_be_defined({ expr: ref("detail.notes.1") }),
+    repairedWithNote("  new chuck fitted "),
+    s.expect.to_equal({ expr: ref("updated.status"), value: c.text("available") }),
+    notesFor,
+    s.expect.to_equal({ expr: ref("notes.0.note"), value: c.text("new chuck fitted") }),
+    s.expect.to_equal({ expr: ref("notes.0.user_id"), value: ref("zoe.id") }),
+    s.expect.to_not_be_defined({ expr: ref("notes.1") }),
+  ],
+});
+
+export const updateItemBlankNoteTest = workflowTest({
+  name: "item update with a blank note logs nothing",
+  stack: [
+    item("drill", "power tools", "in_repair"),
+    borrower,
+    repairedWithNote("   "),
+    notesFor,
+    s.expect.to_be_empty({ expr: ref("notes") }),
   ],
 });
 

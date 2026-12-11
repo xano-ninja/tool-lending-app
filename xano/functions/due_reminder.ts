@@ -61,14 +61,9 @@ export const emailDueReminderFn = defineFunction({
   response: { sent: c.bool(true) },
 });
 
+// Same mock form as flag_overdue_loans: c.obj rows, not obj() expressions.
 const dueLoan = (id: number, item: string, name: string) =>
-  obj({
-    id: c.int(id),
-    due_date: c.text("2026-12-09"),
-    item_name: c.text(item),
-    user_name: c.text(name),
-    user_email: c.text(`${name.toLowerCase()}@example.com`),
-  });
+  c.obj({ id, due_date: "2026-12-09", item_name: item, user_name: name, user_email: `${name.toLowerCase()}@example.com` });
 
 export const remindDueTomorrowFn = defineFunction({
   name: "remind_due_tomorrow",
@@ -130,7 +125,7 @@ export const remindDueTomorrowFn = defineFunction({
               table: loanTable,
               fieldValue: ref("loan.id"),
               data: obj({ reminder_sent_at: c.now() }),
-              mock: { "reminds each loan due tomorrow": obj({ id: ref("loan.id") }) },
+              mock: { "reminds each loan due tomorrow": c.obj({ reminder_sent_at: 1 }) },
             }),
             s.math.add({ name: "reminded", value: c.int(1) }),
           ],
