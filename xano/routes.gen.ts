@@ -273,7 +273,7 @@ export type RouteInputs = {
   "POST members/{id}/suspension": {
     id: number;
     reason: string;
-    days?: number;
+    days?: number | null;
   };
   "DELETE waitlist/{id}": {
     id: number;

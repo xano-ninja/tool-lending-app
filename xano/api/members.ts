@@ -37,7 +37,7 @@ export const suspendMemberQuery = query({
   input: {
     id: input.int({ required: true }),
     reason: input.text({ required: true, methods: ["trim"] }),
-    days: input.int(),
+    days: input.int({ nullable: true }),
   },
   stack: [
     ...guard.role(userTable, "admin"),
