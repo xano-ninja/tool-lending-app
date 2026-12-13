@@ -1,6 +1,6 @@
 import { workflowTest, s, ref, c, withFilters, fl } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
-import { MAX_OPEN_LOANS } from "../borrowing_limits.js";
+import { DAY_MS, LATE_RETURN_SUSPENSION_DAYS, MAX_OPEN_LOANS } from "../borrowing_limits.js";
 import { borrowingStatusFn, liftSuspensionFn, suspendMemberFn } from "../functions/borrowing.js";
 import { approveLoanFn, returnLoanFn } from "../functions/loan_transitions.js";
 import { memberHistoryFn } from "../functions/members.js";
@@ -64,6 +64,14 @@ const suspend = (days?: number, reason = "Lost the ladder feet") =>
     },
     as: "suspension",
   });
+
+const startClock = s.set_var("before", c.now());
+
+const endsAfterDays = (days: number, endsAt: string) => [
+  s.set_var("earliest", withFilters(ref("before"), fl.add(days * DAY_MS - 1))),
+  s.set_var("latest", withFilters(c.now(), fl.add(days * DAY_MS + 1))),
+  s.expect.to_be_within({ expr: ref(endsAt), min: ref("earliest"), max: ref("latest") }),
+];
 
 export const borrowingClearTest = workflowTest({
   name: "a member with nothing open may borrow",
@@ -190,10 +198,11 @@ export const returnLateTest = workflowTest({
     ...fixtures,
     item("drill", "on_loan"),
     late("drill"),
+    startClock,
     checkIn("drill"),
     s.expect.to_equal({ expr: ref("result.suspension.reason"), value: c.text("Returned late") }),
     s.expect.to_equal({ expr: ref("result.suspension.loan_id"), value: ref("drill_loan.id") }),
-    s.expect.to_be_in_the_future({ expr: ref("result.suspension.ends_at") }),
+    ...endsAfterDays(LATE_RETURN_SUSPENSION_DAYS, "result.suspension.ends_at"),
     status,
     s.expect.to_not_be_null({ expr: ref("status.suspension") }),
     s.expect.to_be_false({ expr: ref("status.can_borrow") }),
@@ -218,10 +227,13 @@ export const suspendTest = workflowTest({
   stack: [
     ...fixtures,
     person("admin", "admin"),
+    startClock,
     suspend(3, "  Lost the ladder feet "),
     s.expect.to_equal({ expr: ref("suspension.reason"), value: c.text("Lost the ladder feet") }),
     s.expect.to_equal({ expr: ref("suspension.created_by"), value: ref("admin.id") }),
-    s.expect.to_be_in_the_future({ expr: ref("suspension.ends_at") }),
+    ...endsAfterDays(3, "suspension.ends_at"),
+    s.db.get({ table: suspensionTable, fieldValue: ref("suspension.id"), as: "stored" }),
+    s.expect.to_equal({ expr: ref("stored.ends_at"), value: ref("suspension.ends_at") }),
     status,
     s.expect.to_equal({ expr: ref("status.suspension.id"), value: ref("suspension.id") }),
   ],
