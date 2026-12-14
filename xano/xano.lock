@@ -554,6 +554,9 @@
     "workflow_test:reject refuses a loan that is not requested": {
       "guid": "79c13b5b21c34db53aab5d4f34817936"
     },
+    "workflow_test:reject refuses an unknown loan": {
+      "guid": "0ebd2282d1ad68fff1138c28874907fc"
+    },
     "workflow_test:reject stands when the member cannot be mailed": {
       "guid": "61ad1bbf2209f8e314fc209eaa595010"
     },

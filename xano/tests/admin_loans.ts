@@ -191,6 +191,16 @@ export const rejectNotifiesTest = workflowTest({
   ],
 });
 
+export const rejectMissingTest = workflowTest({
+  name: "reject refuses an unknown loan",
+  stack: [
+    s.expect.to_throw({
+      body: [s.function.run({ fn: rejectLoanFn, input: { loan_id: c.int(999999) } })],
+      exception: c.text("Loan not found"),
+    }),
+  ],
+});
+
 const findClash = (exceptId: ReturnType<typeof ref> | ReturnType<typeof c.null>) =>
   s.function.run({
     fn: findClashFn,
