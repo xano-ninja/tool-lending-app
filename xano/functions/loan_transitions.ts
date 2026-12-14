@@ -162,7 +162,7 @@ export const extendLoanFn = defineFunction({
       table: loanTable,
       fieldValue: inp("loan_id"),
       as: "loan",
-      mock: { "extends with a mocked loan": obj({ id: c.int(7), item_id: c.int(3), user_id: c.int(5), status: c.text("out"), start_date: c.text("2099-01-01"), due_date: c.text("2099-01-05") }) },
+      mock: { "extends with a mocked loan": c.obj({ id: 7, item_id: 3, user_id: 5, status: "out", start_date: "2099-01-01", due_date: "2099-01-05" }) },
     }),
     guard.found("loan", { message: "Loan not found." }),
     s.precondition({
@@ -187,13 +187,13 @@ export const extendLoanFn = defineFunction({
       fieldValue: inp("loan_id"),
       data: obj({ due_date: inp("due_date"), overdue: c.bool(false), reminder_sent_at: c.null() }),
       as: "updated",
-      mock: { "extends with a mocked loan": obj({ id: c.int(7), due_date: c.text("2099-01-10"), overdue: c.bool(false), reminder_sent_at: c.null() }) },
+      mock: { "extends with a mocked loan": c.obj({ id: 7, due_date: "2099-01-10", overdue: false, reminder_sent_at: null }) },
     }),
     // The extension stands even if the mail does not go out.
     s.try_catch({
       try: [
-        s.db.get({ table: itemTable, fieldValue: ref("loan.item_id"), as: "item", mock: { "extends with a mocked loan": obj({ name: c.text("drill") }) } }),
-        s.db.get({ table: userTable, fieldValue: ref("loan.user_id"), as: "member", mock: { "extends with a mocked loan": obj({ name: c.text("Ana"), email: c.text("ana@example.com") }) } }),
+        s.db.get({ table: itemTable, fieldValue: ref("loan.item_id"), as: "item", mock: { "extends with a mocked loan": c.obj({ name: "drill" }) } }),
+        s.db.get({ table: userTable, fieldValue: ref("loan.user_id"), as: "member", mock: { "extends with a mocked loan": c.obj({ name: "Ana", email: "ana@example.com" }) } }),
         s.function.run({
           fn: emailLoanExtendedFn,
           input: {
