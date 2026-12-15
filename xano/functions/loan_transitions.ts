@@ -281,6 +281,7 @@ export const returnLoanFn = defineFunction({
           row: {
             user_id: ref("loan.user_id"),
             loan_id: inp("loan_id"),
+            created_by: inp("user_id"),
             reason: "Returned late",
             ends_at: withFilters(c.now(), fl.add(LATE_RETURN_SUSPENSION_DAYS * DAY_MS)),
           },

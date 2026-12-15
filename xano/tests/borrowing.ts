@@ -203,6 +203,7 @@ export const returnLateTest = workflowTest({
     checkIn("drill"),
     s.expect.to_equal({ expr: ref("result.suspension.reason"), value: c.text("Returned late") }),
     s.expect.to_equal({ expr: ref("result.suspension.loan_id"), value: ref("drill_loan.id") }),
+    s.expect.to_equal({ expr: ref("result.suspension.created_by"), value: ref("member.id") }),
     ...endsAfterDays(LATE_RETURN_SUSPENSION_DAYS, "result.suspension.ends_at"),
     status,
     s.expect.to_not_be_null({ expr: ref("status.suspension") }),
