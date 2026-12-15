@@ -152,6 +152,7 @@ import {
   dueReminderOnceTest,
   overdueDueTodayTest,
   overdueNoBorrowerTest,
+  overdueNotifiedOnceTest,
   overdueTaskTest,
   overdueTest,
 } from "./tests/overdue.js";
@@ -339,6 +340,7 @@ const app = workspace("tool-lending-app")
     overdueTest,
     overdueDueTodayTest,
     overdueNoBorrowerTest,
+    overdueNotifiedOnceTest,
     overdueTaskTest,
     dueTomorrowTest,
     dueReminderOnceTest,

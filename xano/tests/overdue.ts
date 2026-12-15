@@ -86,6 +86,21 @@ export const overdueNoBorrowerTest = workflowTest({
   ],
 });
 
+export const overdueNotifiedOnceTest = workflowTest({
+  name: "overdue job does not email a loan twice",
+  stack: [
+    member("member"),
+    item,
+    loan("late", "out", "2020-01-08"),
+    s.db.patch({ table: loanTable, fieldValue: ref("late.id"), data: obj({ overdue_notified_at: c.now() }) }),
+    s.function.run({ fn: flagOverdueFn, as: "result" }),
+    s.expect.to_equal({ expr: ref("result.flagged"), value: c.int(1) }),
+    s.expect.to_equal({ expr: ref("result.reminded"), value: c.int(0) }),
+    reread("late"),
+    s.expect.to_be_true({ expr: ref("late_after.overdue") }),
+  ],
+});
+
 export const overdueTaskTest = workflowTest({
   name: "nightly task flags a late loan",
   stack: [

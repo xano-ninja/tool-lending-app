@@ -71,8 +71,15 @@ export const emailOverdueReminderFn = defineFunction({
 // A c.array of objects is stored as one JSON string and an obj() row as an
 // expression, and the engine decodes neither inside a mock; c.obj rows pushed
 // onto an empty array are the form it reads back.
-const lateLoan = (id: number, due: string, item: string, name: string) =>
-  c.obj({ id, due_date: due, item_name: item, user_name: name, user_email: `${name.toLowerCase()}@example.com` });
+const lateLoan = (id: number, due: string, item: string, name: string, notifiedAt: number | null = null) =>
+  c.obj({
+    id,
+    due_date: due,
+    overdue_notified_at: notifiedAt,
+    item_name: item,
+    user_name: name,
+    user_email: `${name.toLowerCase()}@example.com`,
+  });
 
 export const flagOverdueFn = defineFunction({
   name: "flag_overdue_loans",
@@ -110,6 +117,7 @@ export const flagOverdueFn = defineFunction({
           c.array([]),
           fl.array_push(lateLoan(7, "2026-11-01", "Drill", "Ana")),
           fl.array_push(lateLoan(8, "2026-11-02", "Hand saw", "Bo")),
+          fl.array_push(lateLoan(9, "2026-11-03", "Step ladder", "Cy", 1)),
         ),
       },
     }),
@@ -123,20 +131,31 @@ export const flagOverdueFn = defineFunction({
           data: obj({ overdue: c.bool(true) }),
           mock: { "reminds each late loan": c.obj({ overdue: true }) },
         }),
-        // One bad address must not stop the rest of the run.
-        s.try_catch({
-          try: [
-            s.function.run({
-              fn: emailOverdueReminderFn,
-              input: {
-                to: ref("loan.user_email"),
-                item_name: ref("loan.item_name"),
-                user_name: ref("loan.user_name"),
-                due_date: ref("loan.due_date"),
-              },
-              mock: { "reminds each late loan": c.obj({ sent: true }) },
+        s.conditional({
+          when: expr(ref("loan.overdue_notified_at"), "=", c.null()),
+          then: [
+            // One bad address must not stop the rest of the run.
+            s.try_catch({
+              try: [
+                s.function.run({
+                  fn: emailOverdueReminderFn,
+                  input: {
+                    to: ref("loan.user_email"),
+                    item_name: ref("loan.item_name"),
+                    user_name: ref("loan.user_name"),
+                    due_date: ref("loan.due_date"),
+                  },
+                  mock: { "reminds each late loan": c.obj({ sent: true }) },
+                }),
+                s.db.patch({
+                  table: loanTable,
+                  fieldValue: ref("loan.id"),
+                  data: obj({ overdue_notified_at: c.now() }),
+                  mock: { "reminds each late loan": c.obj({ overdue_notified_at: 1 }) },
+                }),
+                s.math.add({ name: "reminded", value: c.int(1) }),
+              ],
             }),
-            s.math.add({ name: "reminded", value: c.int(1) }),
           ],
         }),
       ],
@@ -147,7 +166,7 @@ export const flagOverdueFn = defineFunction({
     {
       name: "reminds each late loan",
       expect: [
-        expect.to_equal(resp("flagged"), c.int(2)),
+        expect.to_equal(resp("flagged"), c.int(3)),
         expect.to_equal(resp("reminded"), c.int(2)),
       ],
     },

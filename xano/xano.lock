@@ -536,6 +536,9 @@
     "workflow_test:nightly task flags a late loan": {
       "guid": "2ee2572ba4d0d6e0b5860273e10d1b48"
     },
+    "workflow_test:overdue job does not email a loan twice": {
+      "guid": "3950f7be0413101bde5eae8cda23c43c"
+    },
     "workflow_test:overdue job flags only loans out past due": {
       "guid": "209be9f156db65823005fafc1f4cc99c"
     },
