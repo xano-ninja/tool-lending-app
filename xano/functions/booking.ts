@@ -10,7 +10,7 @@ export const findClashFn = defineFunction({
     item_id: input.int({ required: true }),
     start_date: input.date({ required: true }),
     due_date: input.date({ required: true }),
-    except_id: input.int(),
+    except_id: input.int({ nullable: true }),
   },
   stack: [
     s.set_var("today", withFilters(c.now(), fl.epochms_date("Y-m-d", "UTC"))),

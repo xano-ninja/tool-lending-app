@@ -16,7 +16,7 @@ export const updateItemFn = defineFunction({
     description: input.text(),
     status: input.enum([...ITEM_STATUSES]),
     note: input.text({ methods: ["trim"] }),
-    user_id: input.int(),
+    user_id: input.int({ nullable: true }),
   },
   stack: [
     s.db.get({ table: itemTable, fieldValue: inp("item_id"), as: "item" }),
