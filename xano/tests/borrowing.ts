@@ -5,6 +5,7 @@ import { borrowingStatusFn, liftSuspensionFn, suspendMemberFn } from "../functio
 import { approveLoanFn, returnLoanFn } from "../functions/loan_transitions.js";
 import { memberHistoryFn } from "../functions/members.js";
 import { requestLoanFn } from "../functions/request_loan.js";
+import { emailSuspensionFn } from "../functions/suspension_notice.js";
 import { itemTable } from "../tables/item.js";
 import { LOAN_STATUSES, loanTable } from "../tables/loan.js";
 import { suspensionTable } from "../tables/suspension.js";
@@ -266,6 +267,18 @@ export const suspendZeroDaysTest = workflowTest({
       body: [...fixtures, person("admin", "admin"), suspend(0)],
       exception: c.text("at least one day"),
     }),
+  ],
+});
+
+export const suspensionMailUnknownTest = workflowTest({
+  name: "suspension email skips a member who does not exist",
+  stack: [
+    s.function.run({
+      fn: emailSuspensionFn,
+      input: { user_id: c.int(999999), reason: c.text("Returned late"), ends_at: c.null() },
+      as: "mailed",
+    }),
+    s.expect.to_be_false({ expr: ref("mailed.sent") }),
   ],
 });
 
