@@ -77,6 +77,9 @@
     "function:email_overdue_reminder": {
       "guid": "3e2662f762ebcae8a65c3af3ebc774d3"
     },
+    "function:email_suspension": {
+      "guid": "7c6c50f78cd42e9b0faed92580916bc6"
+    },
     "function:expire_waitlist_holds": {
       "guid": "63b74b26b3045d1e00aebffb77348fc0"
     },
@@ -157,6 +160,9 @@
     },
     "function:suspend_member": {
       "guid": "c110178751fd3167ca9207f354bbe41e"
+    },
+    "function:suspension_notice": {
+      "guid": "3b97f65f15cdcc63ec188ac6426ccbe5"
     },
     "function:update_item": {
       "guid": "6658dac1e93f39513d532e08abf390b7"
@@ -613,6 +619,9 @@
     },
     "workflow_test:suspend without days lasts until lifted": {
       "guid": "ec942684b186a10630e6186af6147da0"
+    },
+    "workflow_test:suspension email skips a member who does not exist": {
+      "guid": "3f818038f0f8fce28edf306e240ece88"
     },
     "workflow_test:waitlist notice holds the item for the first in line": {
       "guid": "f9e8192f58cf3d88620803a828bcde55"

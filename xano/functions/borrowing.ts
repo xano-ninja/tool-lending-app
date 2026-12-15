@@ -3,6 +3,7 @@ import { userTable } from "@xano-sdk/auth";
 import { DAY_MS, MAX_OPEN_LOANS } from "../borrowing_limits.js";
 import { loanTable, OPEN_LOAN_STATUSES } from "../tables/loan.js";
 import { suspensionTable } from "../tables/suspension.js";
+import { emailSuspensionFn } from "./suspension_notice.js";
 
 const activeSuspension = (userId: Value) => [
   expr(col("user_id"), "=", userId),
@@ -137,6 +138,10 @@ export const suspendMemberFn = defineFunction({
         created_by: inp("admin_id"),
       },
       as: "suspension",
+    }),
+    s.function.run({
+      fn: emailSuspensionFn,
+      input: { user_id: inp("user_id"), reason: ref("suspension.reason"), ends_at: ref("suspension.ends_at") },
     }),
   ],
   response: ref("suspension"),

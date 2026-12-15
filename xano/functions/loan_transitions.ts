@@ -9,6 +9,7 @@ import { refuseSuspended } from "./borrowing.js";
 import { emailLoanDecisionFn, type LoanDecision } from "./loan_decision.js";
 import { addNoteFn } from "./notes.js";
 import { notifyWaitlistFn } from "./waitlist_notice.js";
+import { emailSuspensionFn } from "./suspension_notice.js";
 
 // The decision stands even if the mail does not go out.
 const mailDecision = (decision: LoanDecision, reason: Value = c.null()) =>
@@ -286,6 +287,10 @@ export const returnLoanFn = defineFunction({
           as: "suspended",
         }),
         s.update_var("suspension", ref("suspended")),
+        s.function.run({
+          fn: emailSuspensionFn,
+          input: { user_id: ref("loan.user_id"), reason: ref("suspended.reason"), ends_at: ref("suspended.ends_at") },
+        }),
       ],
     }),
     s.set_var("note", c.null()),
