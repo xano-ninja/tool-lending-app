@@ -17,6 +17,7 @@ export const loanTable = table({
     overdue: f.bool({ default: false }),
     rejection_reason: f.text({ nullable: true }),
     reminder_sent_at: f.timestamp({ nullable: true }),
+    overdue_notified_at: f.timestamp({ nullable: true }),
   },
   index: [
     { type: "btree", fields: [{ name: "item_id" }] },
