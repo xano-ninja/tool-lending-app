@@ -194,6 +194,7 @@
       </p>
     </div>
     <div class="flex items-center gap-2">
+      {#if loan.suspension_id}<Badge variant="destructive">Suspended</Badge>{/if}
       {#if clashing.has(loan.id)}<Badge variant="destructive">Clashes</Badge>{/if}
       <Badge variant={loanVariant(loan)}>{loanLabel(loan)}</Badge>
       {#each actions.filter((a) => !formOpen(loan, a.action)) as a (a.action)}

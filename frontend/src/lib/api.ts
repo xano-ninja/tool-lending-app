@@ -92,9 +92,10 @@ export type ItemWaitlistEntry = Omit<InferResponse<typeof itemWaitlistQuery>[num
   user_name: string | null;
 };
 export type LoanFilters = RouteInputs["GET loans"];
-export type AdminLoan = Omit<InferResponse<typeof loansQuery>[number], "item_name" | "user_name"> & {
+export type AdminLoan = Omit<InferResponse<typeof loansQuery>[number], "item_name" | "user_name" | "suspension_id"> & {
   item_name: string | null;
   user_name: string | null;
+  suspension_id: number | null;
 };
 export type ItemLoan = Omit<InferResponse<typeof itemLoansQuery>[number], "user_name"> & {
   user_name: string | null;

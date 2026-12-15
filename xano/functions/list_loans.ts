@@ -1,13 +1,15 @@
-import { defineFunction, input, inp, col, cmp, expr, s, ref, c, withFilters, fl } from "@xano/sdk";
+import { defineFunction, input, inp, col, cmp, expr, or, s, ref, c, withFilters, fl } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { itemTable } from "../tables/item.js";
 import { LOAN_STATUSES, loanTable } from "../tables/loan.js";
+import { suspensionTable } from "../tables/suspension.js";
 
 export const listLoansFn = defineFunction({
   name: "list_loans",
   description: "Loans by status, soonest due first. Overdue means out and past its due date.",
   input: { status: input.enum([...LOAN_STATUSES, "overdue"]) },
   stack: [
+    s.set_var("now", c.now()),
     s.set_var("status_filter", inp("status")),
     s.set_var("due_before", c.text("")),
     s.conditional({
@@ -36,10 +38,21 @@ export const listLoansFn = defineFunction({
           join: "left",
           where: expr(col("user_id"), "=", col("user_row.id")),
         },
+        {
+          table: suspensionTable,
+          as: "suspension_row",
+          join: "left",
+          where: [
+            expr(col("user_id"), "=", col("suspension_row.user_id")),
+            expr(col("suspension_row.lifted_at"), "=", c.null()),
+            or(expr(col("suspension_row.ends_at"), "=", c.null()), expr(col("suspension_row.ends_at"), ">", ref("now"))),
+          ],
+        },
       ],
       eval: [
         { name: "item_row.name", as: "item_name" },
         { name: "user_row.name", as: "user_name" },
+        { name: "suspension_row.id", as: "suspension_id" },
       ],
       sort: [{ sortBy: "due_date", dir: "asc" }],
       as: "loans",
