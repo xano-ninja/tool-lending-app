@@ -507,6 +507,20 @@ export const listOverdueTest = workflowTest({
   ],
 });
 
+export const listOverdueEmailTest = workflowTest({
+  name: "overdue list carries when the member was emailed",
+  stack: [
+    ...loanList,
+    listed("emailed", "out", "2020-01-09"),
+    s.db.patch({ table: loanTable, fieldValue: ref("emailed.id"), data: obj({ overdue_notified_at: c.now() }) }),
+    s.function.run({ fn: listLoansFn, input: { status: c.text("overdue") }, as: "loans" }),
+    s.expect.to_equal({ expr: ref("loans.0.id"), value: ref("late.id") }),
+    s.expect.to_be_null({ expr: ref("loans.0.overdue_notified_at") }),
+    s.expect.to_equal({ expr: ref("loans.1.id"), value: ref("emailed.id") }),
+    s.expect.to_not_be_null({ expr: ref("loans.1.overdue_notified_at") }),
+  ],
+});
+
 export const listStatusTest = workflowTest({
   name: "loan list filters by status, soonest due first",
   stack: [
