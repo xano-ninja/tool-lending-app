@@ -15,6 +15,7 @@
     isOverdue,
     loanLabel,
     loanVariant,
+    overdueEmail,
     suspendedUntil,
   } from "$lib/format";
   import { session } from "$lib/session.svelte";
@@ -104,6 +105,9 @@
         {formatDate(loan.start_date)} to {formatDate(loan.due_date)}
         {#if loan.returned_at}· returned {formatTimestamp(loan.returned_at)}{/if}
       </p>
+      {#if isOverdue(loan) || loan.overdue_notified_at}
+        <p class="text-muted-foreground text-sm">{overdueEmail(loan)}</p>
+      {/if}
       {#if loan.status === "rejected" && loan.rejection_reason}
         <p class="text-muted-foreground text-sm">Not approved: {loan.rejection_reason}</p>
       {/if}

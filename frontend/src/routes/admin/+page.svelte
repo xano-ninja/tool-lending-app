@@ -19,7 +19,7 @@
     type LoanAction,
     type Member,
   } from "$lib/api";
-  import { addDays, errorMessage, formatDate, loanLabel, loanVariant, today } from "$lib/format";
+  import { addDays, errorMessage, formatDate, isOverdue, loanLabel, loanVariant, overdueEmail, today } from "$lib/format";
   import { session } from "$lib/session.svelte";
   import { clash } from "$lib/booking";
 
@@ -192,6 +192,9 @@
         </a>
         · {formatDate(loan.start_date)} to {formatDate(loan.due_date)}
       </p>
+      {#if isOverdue(loan)}
+        <p class="text-muted-foreground text-sm">{overdueEmail(loan)}</p>
+      {/if}
     </div>
     <div class="flex items-center gap-2">
       {#if loan.suspension_id}<Badge variant="destructive">Suspended</Badge>{/if}

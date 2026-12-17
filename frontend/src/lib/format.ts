@@ -82,3 +82,7 @@ type SuspensionLike = { reason: string; ends_at: number | null };
 export function suspendedUntil(suspension: SuspensionLike): string {
   return suspension.ends_at ? `until ${formatTimestamp(suspension.ends_at)}` : "until an admin lifts it";
 }
+
+export function overdueEmail(loan: { overdue_notified_at?: number | null }): string {
+  return loan.overdue_notified_at ? `overdue email sent ${formatTimestamp(loan.overdue_notified_at)}` : "no overdue email yet";
+}
