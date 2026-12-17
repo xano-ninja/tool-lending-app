@@ -554,6 +554,9 @@
     "workflow_test:overdue job leaves a loan due today alone": {
       "guid": "04b805af89626cc5a73d787c6739d017"
     },
+    "workflow_test:overdue list carries when the member was emailed": {
+      "guid": "7c75108feef4522ed56f61ce8fa2f3a2"
+    },
     "workflow_test:overdue list holds only loans out past due": {
       "guid": "e9133e64f240ecdb4d41af8554313376"
     },
