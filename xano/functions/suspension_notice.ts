@@ -90,3 +90,57 @@ export const emailSuspensionFn = defineFunction({
   ],
   response: { sent: ref("sent") },
 });
+
+export const liftNoticeFn = defineFunction({
+  name: "lift_notice",
+  description: "Subject and body of the email telling a member their suspension is lifted.",
+  input: { user_name: input.text({ required: true }) },
+  response: {
+    subject: c.text("Borrowing restored"),
+    message: withFilters(
+      c.text("Hi "),
+      fl.concat(inp("user_name")),
+      fl.concat(c.text(", an admin has lifted your suspension at the tool library. You can request tools again.")),
+    ),
+  },
+  tests: [
+    {
+      name: "greets the member and says they can borrow",
+      input: { user_name: c.text("Ana") },
+      expect: [
+        expect.to_equal(resp("subject"), c.text("Borrowing restored")),
+        expect.to_equal(
+          resp("message"),
+          c.text("Hi Ana, an admin has lifted your suspension at the tool library. You can request tools again."),
+        ),
+      ],
+    },
+  ],
+});
+
+export const emailLiftFn = defineFunction({
+  name: "email_lift",
+  input: { user_id: input.int({ required: true }) },
+  stack: [
+    s.set_var("sent", c.bool(false)),
+    s.try_catch({
+      try: [
+        s.db.get({ table: userTable, fieldValue: inp("user_id"), output: ["id", "name", "email"], as: "member" }),
+        s.conditional({
+          when: expr(ref("member"), "!=", c.null()),
+          then: [
+            s.function.run({ fn: liftNoticeFn, input: { user_name: ref("member.name") }, as: "notice" }),
+            s.util.send_email({
+              service_provider: c.text("xano"),
+              to: ref("member.email"),
+              subject: ref("notice.subject"),
+              message: ref("notice.message"),
+            }),
+            s.update_var("sent", c.bool(true)),
+          ],
+        }),
+      ],
+    }),
+  ],
+  response: { sent: ref("sent") },
+});
