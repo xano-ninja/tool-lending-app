@@ -58,7 +58,7 @@ export const listLoansFn = defineFunction({
       as: "loans",
     }),
   ],
-  response: ref("loans"),
+  response: withFilters(ref("loans"), fl.unique("id")),
 });
 
 export const itemLoansFn = defineFunction({
