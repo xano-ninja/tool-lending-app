@@ -306,6 +306,17 @@ export const liftTest = workflowTest({
   ],
 });
 
+export const liftMailTest = workflowTest({
+  name: "lifting a suspension reports the member email",
+  stack: [
+    ...fixtures,
+    person("admin", "admin"),
+    suspend(),
+    s.function.run({ fn: liftSuspensionFn, input: { user_id: ref("member.id") }, as: "lifted" }),
+    s.expect.to_not_be_null({ expr: ref("lifted.emailed") }),
+  ],
+});
+
 export const liftNotSuspendedTest = workflowTest({
   name: "lift refuses a member who is not suspended",
   stack: [

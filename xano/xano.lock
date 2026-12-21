@@ -476,6 +476,9 @@
     "workflow_test:lifting a suspension lets the member borrow again": {
       "guid": "fdfcaafb541c22e9576bf15dd4c740ef"
     },
+    "workflow_test:lifting a suspension reports the member email": {
+      "guid": "e15542d897202030a4501c0bc15b8a22"
+    },
     "workflow_test:loan list filters by status, soonest due first": {
       "guid": "05972e4db76bb90c1a64150be60e6432"
     },

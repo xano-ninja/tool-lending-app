@@ -105,6 +105,7 @@ import {
   borrowingCountsTest,
   liftNotSuspendedTest,
   liftTest,
+  liftMailTest,
   limitStatusTest,
   memberSuspensionsTest,
   requestAfterSuspensionTest,
@@ -397,6 +398,7 @@ const app = workspace("tool-lending-app")
     suspensionMailUnknownTest,
     liftMailUnknownTest,
     liftTest,
+    liftMailTest,
     liftNotSuspendedTest,
     memberSuspensionsTest,
   ]);
