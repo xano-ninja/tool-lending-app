@@ -68,6 +68,9 @@
     "function:email_due_reminder": {
       "guid": "5d7ba951be97f485c13d5831295012d8"
     },
+    "function:email_lift": {
+      "guid": "fc3bde6d3c0c839b4010e1127fcf93e8"
+    },
     "function:email_loan_decision": {
       "guid": "624ecb62c28155a77da4606de6cd1f2f"
     },
@@ -106,6 +109,9 @@
     },
     "function:leave_waitlist": {
       "guid": "3d8fc7dc3b03f9e1f34fe8c7317aa11f"
+    },
+    "function:lift_notice": {
+      "guid": "909d5315e989bc54e58e201e8acc693c"
     },
     "function:lift_suspension": {
       "guid": "c50a6affb9e0aa0ace327dc90bf96b37"
@@ -460,6 +466,9 @@
     },
     "workflow_test:leaving with a hold passes the item on": {
       "guid": "1296bb5878da0c9858857f3e8c584d66"
+    },
+    "workflow_test:lift email skips a member who does not exist": {
+      "guid": "5376f15b69004d840bda4ba98ea9d0ce"
     },
     "workflow_test:lift refuses a member who is not suspended": {
       "guid": "5947c9acb1ebf72f3bed0883cc57f710"

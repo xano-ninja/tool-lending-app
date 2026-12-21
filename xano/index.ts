@@ -42,7 +42,7 @@ import {
 import { emailLoanDecisionFn, loanDecisionFn } from "./functions/loan_decision.js";
 import { listMembersFn, memberHistoryFn, memberLoansFn } from "./functions/members.js";
 import { addNoteFn } from "./functions/notes.js";
-import { emailSuspensionFn, suspensionNoticeFn } from "./functions/suspension_notice.js";
+import { emailLiftFn, emailSuspensionFn, liftNoticeFn, suspensionNoticeFn } from "./functions/suspension_notice.js";
 import { requestLoanFn } from "./functions/request_loan.js";
 import { createItemFn } from "./functions/create_item.js";
 import { updateItemFn } from "./functions/update_item.js";
@@ -119,6 +119,7 @@ import {
   suspendTwiceTest,
   suspendZeroDaysTest,
   suspensionMailUnknownTest,
+  liftMailUnknownTest,
 } from "./tests/borrowing.js";
 import {
   loanAfterBookingTest,
@@ -204,6 +205,8 @@ const app = workspace("tool-lending-app")
     memberSuspensionsFn,
     suspensionNoticeFn,
     emailSuspensionFn,
+    liftNoticeFn,
+    emailLiftFn,
     approveLoanFn,
     rejectLoanFn,
     loanDecisionFn,
@@ -392,6 +395,7 @@ const app = workspace("tool-lending-app")
     suspendTwiceTest,
     suspendZeroDaysTest,
     suspensionMailUnknownTest,
+    liftMailUnknownTest,
     liftTest,
     liftNotSuspendedTest,
     memberSuspensionsTest,
