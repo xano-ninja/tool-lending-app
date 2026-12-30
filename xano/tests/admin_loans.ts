@@ -13,6 +13,7 @@ import {
 import { itemTable } from "../tables/item.js";
 import { LOAN_STATUSES, loanTable } from "../tables/loan.js";
 import { conditionNoteTable } from "../tables/condition_note.js";
+import { suspensionTable } from "../tables/suspension.js";
 import { waitlistTable } from "../tables/waitlist.js";
 
 type ItemStatus = "available" | "on_loan" | "in_repair" | "retired";
@@ -531,6 +532,41 @@ export const listStatusTest = workflowTest({
     s.expect.to_not_be_defined({ expr: ref("out.2") }),
     s.function.run({ fn: listLoansFn, as: "all" }),
     s.expect.to_be_defined({ expr: ref("all.3") }),
+  ],
+});
+
+const suspended = (endsAt: number | null) =>
+  s.db.add({
+    table: suspensionTable,
+    row: { user_id: ref("member.id"), reason: "Late with the ladder", ends_at: endsAt },
+  });
+
+export const listDoublySuspendedTest = workflowTest({
+  name: "loan list shows each loan once for a doubly suspended member",
+  stack: [
+    ...loanList,
+    suspended(null),
+    suspended(4102444800000),
+    member("other", "other@example.com"),
+    s.db.add({
+      table: loanTable,
+      row: {
+        item_id: ref("item.id"),
+        user_id: ref("other.id"),
+        start_date: "2020-01-01",
+        due_date: "2099-02-08",
+        status: "out",
+      },
+      as: "others",
+    }),
+    s.function.run({ fn: listLoansFn, input: { status: c.text("out") }, as: "out" }),
+    s.expect.to_equal({ expr: ref("out.0.id"), value: ref("late.id") }),
+    s.expect.to_not_be_null({ expr: ref("out.0.suspension_id") }),
+    s.expect.to_equal({ expr: ref("out.1.id"), value: ref("on_time.id") }),
+    s.expect.to_not_be_null({ expr: ref("out.1.suspension_id") }),
+    s.expect.to_equal({ expr: ref("out.2.id"), value: ref("others.id") }),
+    s.expect.to_be_null({ expr: ref("out.2.suspension_id") }),
+    s.expect.to_not_be_defined({ expr: ref("out.3") }),
   ],
 });
 

@@ -482,6 +482,9 @@
     "workflow_test:loan list filters by status, soonest due first": {
       "guid": "05972e4db76bb90c1a64150be60e6432"
     },
+    "workflow_test:loan list shows each loan once for a doubly suspended member": {
+      "guid": "bac6a0a0d2e4434a7b0e74c830711dc3"
+    },
     "workflow_test:loan request is not blocked by other pending or finished loans": {
       "guid": "f8fb7c50d1abfac692442e525c63e5ce"
     },
