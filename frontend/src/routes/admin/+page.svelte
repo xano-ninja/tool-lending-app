@@ -380,6 +380,7 @@
               <li class="flex items-center justify-between gap-3 px-4 py-3">
                 <a href="/admin/members/{member.id}" class="font-medium hover:underline">{member.name}</a>
                 <span class="text-muted-foreground text-sm">{member.email}</span>
+                {#if member.suspension_id}<Badge variant="destructive">Suspended</Badge>{/if}
               </li>
             {/each}
           </ul>
