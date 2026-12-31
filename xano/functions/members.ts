@@ -1,4 +1,5 @@
-import { defineFunction, input, inp, col, expr, s, ref, guard } from "@xano/sdk";
+import { defineFunction, input, inp, col, expr, or, s, ref, c, guard, withFilters, fl } from "@xano/sdk";
+import { suspensionTable } from "../tables/suspension.js";
 import { userTable } from "@xano-sdk/auth";
 import { itemTable } from "../tables/item.js";
 import { loanTable } from "../tables/loan.js";
@@ -8,14 +9,28 @@ import { memberWaitlistFn } from "./waitlist_queue.js";
 export const listMembersFn = defineFunction({
   name: "list_members",
   stack: [
+    s.set_var("now", c.now()),
     s.db.query({
       table: userTable,
       output: ["id", "name", "email", "role", "created_at"],
+      bind: [
+        {
+          table: suspensionTable,
+          as: "suspension_row",
+          join: "left",
+          where: [
+            expr(col("id"), "=", col("suspension_row.user_id")),
+            expr(col("suspension_row.lifted_at"), "=", c.null()),
+            or(expr(col("suspension_row.ends_at"), "=", c.null()), expr(col("suspension_row.ends_at"), ">", ref("now"))),
+          ],
+        },
+      ],
+      eval: [{ name: "suspension_row.id", as: "suspension_id" }],
       sort: [{ sortBy: "name", dir: "asc" }],
       as: "members",
     }),
   ],
-  response: ref("members"),
+  response: withFilters(ref("members"), fl.unique("id")),
 });
 
 export const memberLoansFn = defineFunction({
