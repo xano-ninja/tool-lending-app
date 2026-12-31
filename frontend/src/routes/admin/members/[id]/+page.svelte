@@ -44,6 +44,7 @@
   let days = $state<number | null>(null);
   let suspendError = $state("");
   let busy = $state(false);
+  let liftNotice = $state("");
 
   async function suspend(event: SubmitEvent) {
     event.preventDefault();
@@ -64,8 +65,10 @@
   async function lift() {
     busy = true;
     suspendError = "";
+    liftNotice = "";
     try {
-      await liftSuspension(id);
+      const res = await liftSuspension(id);
+      liftNotice = res.emailed ? "Suspension lifted. The member was emailed." : "Suspension lifted. The email could not be sent.";
       data = await memberLoans(id);
     } catch (e) {
       suspendError = errorMessage(e, "Could not lift the suspension.");
@@ -152,6 +155,9 @@
           <Button variant="outline" size="sm" disabled={busy} onclick={lift}>Lift suspension</Button>
         </div>
       {:else}
+        {#if liftNotice}
+          <p class="text-muted-foreground text-sm">{liftNotice}</p>
+        {/if}
         {#if borrowing && borrowing.overdue_loans > 0}
           <p class="text-destructive text-sm">
             Cannot borrow until {borrowing.overdue_loans === 1 ? "an overdue loan is" : "overdue loans are"} returned.
