@@ -106,7 +106,6 @@ export type MemberLoans = Omit<MemberLoansResponse, "loans" | "waitlist"> & {
   waitlist: (Omit<MemberLoansResponse["waitlist"][number], "item_name"> & { item_name: string | null })[];
 };
 export type BorrowingStatus = InferResponse<typeof myBorrowingQuery>;
-export type Suspension = InferResponse<typeof suspendMemberQuery>;
 export type SuspendInput = Omit<RouteInputs["POST members/{id}/suspension"], "id">;
 export type ItemInput = RouteInputs["POST items"];
 export type Credentials = RouteInputs["POST auth/login"];
@@ -313,7 +312,7 @@ export function listMembers() {
 }
 
 export function suspendMember(id: number, input: SuspendInput) {
-  return request<Suspension>(
+  return request<InferResponse<typeof suspendMemberQuery>>(
     "POST members/{id}/suspension",
     routePath("POST members/{id}/suspension", { id }),
     input,

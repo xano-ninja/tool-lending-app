@@ -142,9 +142,10 @@ export const suspendMemberFn = defineFunction({
     s.function.run({
       fn: emailSuspensionFn,
       input: { user_id: inp("user_id"), reason: ref("suspension.reason"), ends_at: ref("suspension.ends_at") },
+      as: "mail",
     }),
   ],
-  response: ref("suspension"),
+  response: { suspension: ref("suspension"), emailed: ref("mail.sent") },
 });
 
 export const liftSuspensionFn = defineFunction({

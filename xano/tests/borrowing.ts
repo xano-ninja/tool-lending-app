@@ -63,7 +63,7 @@ const suspend = (days?: number, reason = "Lost the ladder feet") =>
       reason: c.text(reason),
       days: days === undefined ? c.null() : c.int(days),
     },
-    as: "suspension",
+    as: "suspended",
   });
 
 const startClock = s.set_var("before", c.now());
@@ -231,13 +231,13 @@ export const suspendTest = workflowTest({
     person("admin", "admin"),
     startClock,
     suspend(3, "  Lost the ladder feet "),
-    s.expect.to_equal({ expr: ref("suspension.reason"), value: c.text("Lost the ladder feet") }),
-    s.expect.to_equal({ expr: ref("suspension.created_by"), value: ref("admin.id") }),
-    ...endsAfterDays(3, "suspension.ends_at"),
-    s.db.get({ table: suspensionTable, fieldValue: ref("suspension.id"), as: "stored" }),
-    s.expect.to_equal({ expr: ref("stored.ends_at"), value: ref("suspension.ends_at") }),
+    s.expect.to_equal({ expr: ref("suspended.suspension.reason"), value: c.text("Lost the ladder feet") }),
+    s.expect.to_equal({ expr: ref("suspended.suspension.created_by"), value: ref("admin.id") }),
+    ...endsAfterDays(3, "suspended.suspension.ends_at"),
+    s.db.get({ table: suspensionTable, fieldValue: ref("suspended.suspension.id"), as: "stored" }),
+    s.expect.to_equal({ expr: ref("stored.ends_at"), value: ref("suspended.suspension.ends_at") }),
     status,
-    s.expect.to_equal({ expr: ref("status.suspension.id"), value: ref("suspension.id") }),
+    s.expect.to_equal({ expr: ref("status.suspension.id"), value: ref("suspended.suspension.id") }),
   ],
 });
 
@@ -247,7 +247,7 @@ export const suspendIndefiniteTest = workflowTest({
     ...fixtures,
     person("admin", "admin"),
     suspend(),
-    s.expect.to_be_null({ expr: ref("suspension.ends_at") }),
+    s.expect.to_be_null({ expr: ref("suspended.suspension.ends_at") }),
   ],
 });
 
@@ -283,6 +283,16 @@ export const suspensionMailUnknownTest = workflowTest({
   ],
 });
 
+export const suspendMailTest = workflowTest({
+  name: "suspending a member reports the member email",
+  stack: [
+    ...fixtures,
+    person("admin", "admin"),
+    suspend(),
+    s.expect.to_not_be_null({ expr: ref("suspended.emailed") }),
+  ],
+});
+
 export const liftMailUnknownTest = workflowTest({
   name: "lift email skips a member who does not exist",
   stack: [
@@ -299,7 +309,7 @@ export const liftTest = workflowTest({
     suspend(),
     s.function.run({ fn: liftSuspensionFn, input: { user_id: ref("member.id") }, as: "lifted" }),
     s.expect.to_equal({ expr: ref("lifted.lifted"), value: c.int(1) }),
-    s.db.get({ table: suspensionTable, fieldValue: ref("suspension.id"), as: "stored" }),
+    s.db.get({ table: suspensionTable, fieldValue: ref("suspended.suspension.id"), as: "stored" }),
     s.expect.to_not_be_null({ expr: ref("stored.lifted_at") }),
     request,
     s.expect.to_equal({ expr: ref("requested.status"), value: c.text("requested") }),
