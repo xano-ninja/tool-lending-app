@@ -323,7 +323,7 @@ export const liftMailTest = workflowTest({
     person("admin", "admin"),
     suspend(),
     s.function.run({ fn: liftSuspensionFn, input: { user_id: ref("member.id") }, as: "lifted" }),
-    s.expect.to_not_be_null({ expr: ref("lifted.emailed") }),
+    s.expect.to_be_true({ expr: ref("lifted.emailed") }),
   ],
 });
 
