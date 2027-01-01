@@ -44,14 +44,16 @@
   let days = $state<number | null>(null);
   let suspendError = $state("");
   let busy = $state(false);
-  let liftNotice = $state("");
+  let notice = $state("");
 
   async function suspend(event: SubmitEvent) {
     event.preventDefault();
     busy = true;
     suspendError = "";
+    notice = "";
     try {
-      await suspendMember(id, { reason, days: days || undefined });
+      const res = await suspendMember(id, { reason, days: days || undefined });
+      notice = res.emailed ? "Member suspended and emailed." : "Member suspended. The email could not be sent.";
       reason = "";
       days = null;
       data = await memberLoans(id);
@@ -65,10 +67,10 @@
   async function lift() {
     busy = true;
     suspendError = "";
-    liftNotice = "";
+    notice = "";
     try {
       const res = await liftSuspension(id);
-      liftNotice = res.emailed ? "Suspension lifted. The member was emailed." : "Suspension lifted. The email could not be sent.";
+      notice = res.emailed ? "Suspension lifted. The member was emailed." : "Suspension lifted. The email could not be sent.";
       data = await memberLoans(id);
     } catch (e) {
       suspendError = errorMessage(e, "Could not lift the suspension.");
@@ -155,9 +157,6 @@
           <Button variant="outline" size="sm" disabled={busy} onclick={lift}>Lift suspension</Button>
         </div>
       {:else}
-        {#if liftNotice}
-          <p class="text-muted-foreground text-sm">{liftNotice}</p>
-        {/if}
         {#if borrowing && borrowing.overdue_loans > 0}
           <p class="text-destructive text-sm">
             Cannot borrow until {borrowing.overdue_loans === 1 ? "an overdue loan is" : "overdue loans are"} returned.
@@ -175,6 +174,7 @@
           <Button type="submit" variant="destructive" disabled={busy || !reason.trim()}>Suspend</Button>
         </form>
       {/if}
+      {#if notice}<p class="text-muted-foreground text-sm">{notice}</p>{/if}
       {#if suspendError}<p class="text-destructive text-sm">{suspendError}</p>{/if}
       {#if suspensions.length > 0}
         <ul class="divide-y rounded-lg border text-sm">
