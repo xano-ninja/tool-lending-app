@@ -638,6 +638,9 @@
     "workflow_test:suspend without days lasts until lifted": {
       "guid": "ec942684b186a10630e6186af6147da0"
     },
+    "workflow_test:suspending a member reports the member email": {
+      "guid": "e7a7fff155ed39cdfbe7580c7731a773"
+    },
     "workflow_test:suspension email skips a member who does not exist": {
       "guid": "3f818038f0f8fce28edf306e240ece88"
     },
